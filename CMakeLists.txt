@@ -194,3 +194,18 @@ add_library(e0probe SHARED probes/E0Probe.cc)
 target_link_libraries(e0probe PRIVATE art_config art_runtime)
 
 include(cmake/CoreNative.cmake)
+
+if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+  if(NOT CMAKE_OSX_SYSROOT MATCHES "[sS]imulator")
+    message(FATAL_ERROR "Physical-device work is deferred; use the arm64 Simulator SDK.")
+  endif()
+  enable_language(OBJCXX)
+  add_executable(artlab MACOSX_BUNDLE src/simulator_app.mm src/art_vm_probe.cc)
+  target_compile_definitions(artlab PRIVATE ART_APPLE_EMBEDDED=1)
+  target_compile_options(artlab PRIVATE "$<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>")
+  target_include_directories(artlab PRIVATE "${AOSP_ROOT}/libnativehelper/include_jni")
+  target_link_libraries(artlab PRIVATE art_runtime "-framework UIKit" "-framework Foundation" "-framework CoreGraphics")
+  set_target_properties(artlab PROPERTIES OUTPUT_NAME ArtLab
+    MACOSX_BUNDLE_INFO_PLIST "${PROJECT_SOURCE_DIR}/app/Info.plist"
+    BUILD_WITH_INSTALL_RPATH TRUE INSTALL_RPATH "@executable_path/Frameworks")
+endif()

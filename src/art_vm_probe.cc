@@ -3,7 +3,12 @@
 #include <cstdio>
 #include <string>
 #include <vector>
+#if defined(ART_APPLE_EMBEDDED)
+extern void ArtAppleProbeBeforeDestroy();
+int ArtAppleRunProbe(int argc,char**argv) {
+#else
 int main(int argc,char**argv) {
+#endif
   if(argc<2) { std::fprintf(stderr,"usage: art-vm-probe VM_OPTION...\n"); return 2; }
   std::vector<JavaVMOption> options;
   for(int i=1;i<argc;++i) options.push_back({argv[i],nullptr});
@@ -25,8 +30,15 @@ int main(int argc,char**argv) {
   env->CallStaticVoidMethod(probe,main_method,arguments);
   bool failed=env->ExceptionCheck(); if(failed) env->ExceptionDescribe();
   env->DeleteLocalRef(arguments);env->DeleteLocalRef(high);env->DeleteLocalRef(string);env->DeleteLocalRef(probe);
+#if defined(ART_APPLE_EMBEDDED)
+  ArtAppleProbeBeforeDestroy();
+#endif
   jint destroyed=vm->DestroyJavaVM();
   if(failed || destroyed!=JNI_OK) return 1;
+#if defined(ART_APPLE_EMBEDDED)
+  std::puts("ART_APPLE_PROBE_EMBEDDED_PASS");
+#else
   std::puts("ART_APPLE_PROBE_PROCESS_PASS");
+#endif
   return 0;
 }

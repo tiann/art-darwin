@@ -57,3 +57,10 @@ exception notices. Apple code changes are exported rather than silently relabele
 The explicit unavailable-JNI adapter uses the pinned JNI signatures and original
 exception-only boundary code; it is not a copy of a Linux runtime implementation.
 SDK CoreFoundation is used by OpenJDK's existing Darwin string normalization path.
+
+E2 preserves the same locked native/data inputs and unchanged peer Java/JNI
+fixture. The additional Simulator SDK adapters use public Mach `vm_region_recurse_64`
+and UIKit scene APIs, not code from neo or LinuxRunner. The core-native metadata
+remains a source-selection cross-check; its Linux compile flags are not reused
+as Apple flags. The package retains upstream notice files and archive/input hashes;
+local Simulator signing is not public distribution or a completed legal review.

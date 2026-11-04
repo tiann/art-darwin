@@ -39,4 +39,35 @@ UAPI onto case-insensitive APFS; the source materializer applies the whitelist.
 ```
 
 E1 is backed by actual Java/GC/JNI execution, not merely host tests/dylib loading.
-E2 remains open. See status for the exact acceptance and unsupported API boundaries.
+E2 has also passed in a dedicated arm64 Simulator. See status for the exact
+acceptance and unsupported API boundaries.
+
+## Reproduce Simulator E2
+
+Use the same verified source/data/probe imports as E1. This builds for the
+Simulator SDK, not macOS or a physical iPhone. Do not run the cross-built native
+CTest binaries directly on macOS; the real E2 gate is the installed UIKit App.
+
+```sh
+/opt/homebrew/bin/cmake -S . -B build/simulator -G Ninja \
+  -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphonesimulator \
+  -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=17.4 \
+  -DCMAKE_BUILD_TYPE=RelWithDebInfo -DPython3_EXECUTABLE=/opt/homebrew/bin/python3
+/opt/homebrew/bin/ninja -C build/simulator -j 6 artlab e0probe icu_jni javacore openjdk
+/opt/homebrew/bin/python3 tools/verify_core_sources.py --build build/simulator
+/opt/homebrew/bin/python3 tools/package_simulator.py
+/opt/homebrew/bin/python3 tools/run_simulator_probe.py
+```
+
+The current runner requires the installed iOS 27.2 Simulator runtime and iPhone 17
+device type. On first use it creates **ART Apple E2**, stores its UUID only in
+`build/simulator-device.json`, and rejects a differently named/replaced device.
+It never targets the ambiguous `booted` selector or an existing neo App. Bundle:
+`dev.twoyi.artlab`; signing: ad hoc Simulator only, no JIT entitlements/upload.
+
+Packaging verifies locked input hashes and native arm64/Simulator Mach-O platform
+identities. Execution verifies installed file hashes, all loaded core libraries,
+the unchanged shared suite and high-heap moving GC. `build/simulator/latest-run.json`
+points to the raw receipt; all failures retain separate run IDs. The probe has the
+same 30-second deadline as E1. A successful embedded probe returns 0 after VM
+destruction, while UIKit remains alive; no App process-exit or device claim.

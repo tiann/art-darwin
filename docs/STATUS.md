@@ -1,15 +1,76 @@
 # Current status
 
 Updated 2026-11-05. Independent workspace: `/Users/weishu/dev/github/art-apple`.
-**E0 and macOS arm64 E1 are validated in the agreed single-VM scope. Simulator E2 is not yet accepted.**
+**E0, macOS arm64 E1 and arm64 Simulator E2 are validated in the agreed single-VM scope.**
 
 | Stage | Current evidence | Remaining gate |
 | --- | --- | --- |
 | E0 | User-designated Linux peer ran the same real-ART probe on stock, high-heap release, and high-heap debug + heap poisoning; all exited 0. Source patches, common DEX/JNI source and original receipts received and SHA-256 verified here. | Scope remains one VM, SemiSpace, no read barrier, image-less, no JIT/AOT; no claim for another collector, old images or zygote/multi-VM. |
 | E1 | Native macOS arm64, matched Mach-O core JNI, complete unchanged shared Java/JNI probe PASS; actual SS moving GC above 4 GiB, JNI_CreateJavaVM and DestroyJavaVM succeed, exit 0. | Release/RelWithDebInfo single-VM scope only. Apple debug/poison not executed; Linux-only OS APIs remain explicit limitations below. |
-| E2 | Not built or run. No experimental App/device created. | Independent arm64 iOS Simulator App `dev.twoyi.artlab`, identical suite and installed/build identity receipts. |
+| E2 | Independent arm64 Simulator App `dev.twoyi.artlab` runs the identical Java/JNI suite; actual high-heap SS movement, VM creation/destruction, probe return 0, installed-file and loaded-library identities verified. | No remaining agreed Simulator gate. Apple debug/poison and physical devices have not been executed; broad OS/framework compatibility remains outside scope. |
 
 Physical-device work remains deferred. E3 guest-native bridging and E4 multi-VM/zygote are outside this request. This does not change neo P0–P3 acceptance.
+
+## Simulator E2 execution (2026-11-05)
+
+E1 checkpoint was committed as `60f710b6d6c89c2ee04f7260251bdb461eb611e5`
+before the independent E2 work began.
+
+- Dedicated Simulator **ART Apple E2**, UUID `B4252472-76D1-4EB2-B472-7CD9E7B90CAA`,
+  iPhone 17 / iOS 27.2, bundle **dev.twoyi.artlab**. No neo/comparison simulator,
+  bundle, data, physical device or distribution signing was used.
+- First actual PASS: `A2E3994B-EB4A-4439-A7DF-023E1B3B6466`; repeat with the
+  fail-closed evidence validator: `B82A00AE-3016-44CD-85D5-DB6BB3B9EEFB`.
+  Both have `probe_return_code=0`, `timed_out=false` at the unchanged 30-second
+  deadline. `JNI_CreateJavaVM`, the unchanged shared Java/JNI suite and
+  `DestroyJavaVM` all complete. **The UIKit App stays alive; this is an embedded
+  probe return, not a claim that the App process exited 0.**
+- Window `[0x7000000000, 0x7100000000)`, pages 16384. In both runs SS moves
+  `0x70040a5d10 -> 0x700c004190`, GC count `0 -> 1`. The same configuration
+  assertions check image-less, forced interpretation, no JIT and SS/no-RB.
+- Each run verifies all **53 installed files** against the signed package and
+  all **13 loaded native libraries** against that installed bundle's Frameworks
+  directory. All 14 Mach-O images (App + 13 libraries) are native arm64 and carry
+  `IOSSIMULATOR` platform identity; no guest ELF, DYLD environment injection or
+  generated executable closure is used. Signing is local ad hoc, no entitlements;
+  all library rpaths are bundle-relative (`evidence/e2-platform-audit.json`).
+- `tools/package_simulator.py` checks the frozen data archive and internal hashes,
+  the shared Java/JNI sources and DEX, copies original notices, and retains native
+  platform/link identities and source/build hashes. `tools/run_simulator_probe.py`
+  uses only the recorded dedicated UUID, fresh per-run data and unique receipts.
+  Negative unit tests reject stale/partial results, missing or external libraries,
+  nonmoving/low heaps, missing configuration, failed destruction and timeouts.
+- Raw results: `evidence/e2-runs/<run-id>/{start,result,receipt}.json`, `run.log`;
+  build/package attempts: `evidence/{configure,build,package,run}-e2-*.log`.
+  `build/simulator/latest-{package,run}.json` point to the latest immutable package
+  and receipt. These generated inputs/products/logs remain outside Git.
+- Source reconstruction into `vendor/aosp-e2-repro` matches all **41,218 regular
+  files and 349 symlink targets**; see `evidence/source-reproduction-e2-compare.json`.
+  This checks reproduction, not a second independent build. The 34-file Darwin
+  patch manifest and source lock are versioned. `evidence/core-sources-e2.json`
+  confirms the Simulator's native source sets against the received Linux manifest,
+  with the same documented OS-target exclusions as E1.
+- Shared-source macOS regression rebuilt and passed **9/9 CTest**, including the
+  genuine E1 VM gate and **24 Python tooling tests**:
+  `evidence/ctest-e2-macos-regression.log`. Those host unit tests are not relabeled
+  as Simulator execution; E2 rests on the actual App runs above.
+
+### E2 fixes and retained failures
+
+The Simulator SDK lacks `sys/user.h`, `mach/mach_vm.h` and `net/if_arp.h`.
+The native adapters now use SDK-available `vm_region_recurse_64`, guard the absent
+headers and retain an unsupported sentinel for ARPHRD_ETHER. Bootstrap JNI bare
+library names resolve via Mach-O `@rpath`; libraries are bundled, not searched in
+an unrelated filesystem. Static Apple ABI, high-heap encoding and the shared
+probe are unchanged from the validated configuration.
+
+The first App attempt `8CC00CB4-BE8D-4504-87DD-D6B48616CC4F` failed before ART:
+UIKit's scene-lifecycle requirement trapped. Its absent-result 30-second timeout
+receipt and original crash report remain under that run directory. A real
+`UISceneDelegate` and scene manifest fixed the lifecycle; no assertion was disabled
+and no deadline was extended. Earlier SDK compile/link failures remain in the
+build logs. Optional low-page sentinel and upstream thread-shutdown warnings are
+retained in successful runs, as in E1.
 
 ## macOS E1 execution (2026-11-05)
 
@@ -145,13 +206,14 @@ The low-address sentinel-page reservation warning is retained (hard pagezero
 makes that optional diagnostic address unavailable); it is not a managed-heap
 fallback. The managed window stays high.
 
-## Next work
+## Handoff
 
-Current CTest is **9/9** (16 Python tooling tests plus native checks, and the actual
-E1 Java/GC/JNI gate), recorded in `evidence/ctest-e1-final.log`. Commit this E1
-checkpoint before beginning the independent E2 Simulator App `dev.twoyi.artlab`.
-Run the identical suite with installed/build identities checked. Do not use neo's
-Simulator or bundle; no physical-device work.
+The requested independent E0-E2 experiment is complete in the stated single-VM
+SS/no-RB/interpreter-only scope. E1 has its separate checkpoint; this E2 checkpoint
+includes the App, packaging/runner, reproducible patches and receipt references.
+Reproduction commands are in README. Do not automatically advance into E3 guest
+JNI bridging, E4 multi-VM/zygote, full framework, performance claims or physical
+hardware. None of these results promote neo P0-P3 acceptance.
 
 Original neo repository, ROM/prepared roots, old data and comparison App are
 untouched by this experiment. No old runtime implementation imported. No push

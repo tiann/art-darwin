@@ -165,7 +165,7 @@
     },
     {
       "file": "patches/darwin/0001-platform-and-abi.patch",
-      "sha256": "3c9448879205ccb86e33b3c69a704ddf69f349b2e6c11c51ae6c1425e6009355"
+      "sha256": "37eeb92a160ba9d49812dd11048eafd3bf29be1c189feb58bbbad1700069706f"
     }
   ],
   "shared_probe": {

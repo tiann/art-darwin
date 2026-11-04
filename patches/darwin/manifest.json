@@ -1,6 +1,6 @@
 {
   "base": "r84 + highheap initial v1 + increment v2",
-  "patch_sha256": "3c9448879205ccb86e33b3c69a704ddf69f349b2e6c11c51ae6c1425e6009355",
+  "patch_sha256": "37eeb92a160ba9d49812dd11048eafd3bf29be1c189feb58bbbad1700069706f",
   "files": [
     {
       "path": "art/libartbase/base/globals.h",
@@ -132,7 +132,7 @@
       "path": "system/unwinding/libbacktrace/BacktraceMap.cpp",
       "base_source": "vendor/deps-r84/source/system/unwinding/libbacktrace/BacktraceMap.cpp",
       "before_sha256": "d2253e5658f7990853b0cd834cd7be0cfa1d1ea59bbc965f3f244773d421593e",
-      "after_sha256": "035e76dcf8d17a8f8954b8e56fe62a9feead74207f59a9a73db2fefe1981aabb"
+      "after_sha256": "b22fdd40b8e9a676895ef6ef5102bb5d5edc6d4d3c050168adf1e997356c19d4"
     },
     {
       "path": "external/zlib/zutil.h",
@@ -186,13 +186,25 @@
       "path": "libcore/luni/src/main/native/android_system_OsConstants.cpp",
       "base_source": "vendor/core-r84/source/libcore/luni/src/main/native/android_system_OsConstants.cpp",
       "before_sha256": "9d28d811ed70ebaeebc7a9b3e4cc0c00b0ec17412f90e4f1b94257979c9d0c79",
-      "after_sha256": "867701f23be5c4c169cf38ccdef76e0fb3915c70990d3d956229f6db910cd31d"
+      "after_sha256": "bbe3cda76079ed02dcfe132965f4638b19c9d7ff2c2eb3a60ebc61c925fd8a04"
     },
     {
       "path": "art/libartbase/base/time_utils.cc",
       "base_source": "vendor/core-r84/source/art/libartbase/base/time_utils.cc",
       "before_sha256": "2dccf3d2b08584fa67a5c830dac14bcdbe257673345adc21ad3f94b5311f2017",
       "after_sha256": "37eacb4af1a91a5a02da19fc090b18e58ea584de8702d65897b036be7eaa37fa"
+    },
+    {
+      "path": "system/libbase/cmsg.cpp",
+      "base_source": "vendor/deps-r84/source/system/libbase/cmsg.cpp",
+      "before_sha256": "83e53c6afb6e91aada4ce2bece1e4ebc2c0d0459ad823a48caffbad3bbfebd35",
+      "after_sha256": "2e7b8f917f3c80ac772b74d96a8b7e12090c8161f308ec2ab4ab9c1b0edd3357"
+    },
+    {
+      "path": "art/libnativeloader/native_loader.cpp",
+      "base_source": "vendor/core-r84/source/art/libnativeloader/native_loader.cpp",
+      "before_sha256": "2ec888830e95ad163127878a3128f2675f72fc6dce67192fce51b0c3dd3f5220",
+      "after_sha256": "77daca0472e994b5fdc68d7dc0fea0d7ffe1820bf52be200465b2ba0b93bfa88"
     }
   ]
 }

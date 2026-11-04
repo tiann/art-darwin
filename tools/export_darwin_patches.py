@@ -37,7 +37,9 @@ libcore/ojluni/src/main/native/UNIXProcess_md.c
 libcore/ojluni/src/main/native/FileDescriptor_md.c
 libcore/luni/src/main/native/libcore_io_Linux.cpp
 libcore/luni/src/main/native/android_system_OsConstants.cpp
-art/libartbase/base/time_utils.cc'''.splitlines()
+art/libartbase/base/time_utils.cc
+system/libbase/cmsg.cpp
+art/libnativeloader/native_loader.cpp'''.splitlines()
 BASES=['highheap-probe-v2','highheap-initial-v1','core-r84','deps-r84','native-extra-selected','gtest-r84']
 def sha(data):return hashlib.sha256(data).hexdigest()
 def main():

@@ -623,7 +623,7 @@ diff --git a/system/unwinding/libbacktrace/BacktraceMap.cpp b/system/unwinding/l
  #include <unistd.h>
 +#if defined(__APPLE__)
 +#include <mach/mach.h>
-+#include <mach/mach_vm.h>
++#include <mach/vm_map.h>
 +#include <cerrno>
 +#endif
  
@@ -643,13 +643,13 @@ diff --git a/system/unwinding/libbacktrace/BacktraceMap.cpp b/system/unwinding/l
 -    return false;
 +  // Use the public Mach VM query API, never spawn vmmap (unavailable on iOS).
 +  if (pid_ != getpid()) { errno = ENOTSUP; return false; }
-+  mach_vm_address_t address = 0;
++  vm_address_t address = 0;
 +  natural_t depth = 0;
 +  for (;;) {
-+    mach_vm_size_t size = 0;
++    vm_size_t size = 0;
 +    vm_region_submap_info_data_64_t info;
 +    mach_msg_type_number_t count = VM_REGION_SUBMAP_INFO_COUNT_64;
-+    kern_return_t kr = mach_vm_region_recurse(mach_task_self(), &address, &size, &depth,
++    kern_return_t kr = vm_region_recurse_64(mach_task_self(), &address, &size, &depth,
 +        reinterpret_cast<vm_region_recurse_info_t>(&info), &count);
 +    if (kr == KERN_INVALID_ADDRESS) return true;
 +    if (kr != KERN_SUCCESS || size == 0 || address > UINT64_MAX - size) {
@@ -1301,10 +1301,13 @@ diff --git a/libcore/luni/src/main/native/android_system_OsConstants.cpp b/libco
  #include <sys/resource.h>
  #include <sys/socket.h>
  #include <sys/stat.h>
-@@ -38,25 +40,38 @@
+@@ -37,26 +39,41 @@
+ #include <sys/xattr.h>
  #include <unistd.h>
  
++#if __has_include(<net/if_arp.h>)
  #include <net/if_arp.h>
++#endif
 +#if !defined(__APPLE__)
  #include <linux/if_ether.h>
 +#endif
@@ -1399,3 +1402,33 @@ diff --git a/art/libartbase/base/time_utils.cc b/art/libartbase/base/time_utils.
  #else
      UNUSED(clock);
      timeval tv;
+diff --git a/system/libbase/cmsg.cpp b/system/libbase/cmsg.cpp
+--- a/system/libbase/cmsg.cpp
++++ b/system/libbase/cmsg.cpp
+@@ -20,7 +20,9 @@
+ #include <fcntl.h>
+ #include <stdlib.h>
+ #include <sys/socket.h>
++#if !defined(__APPLE__)
+ #include <sys/user.h>
++#endif
+ 
+ #include <memory>
+ 
+diff --git a/art/libnativeloader/native_loader.cpp b/art/libnativeloader/native_loader.cpp
+--- a/art/libnativeloader/native_loader.cpp
++++ b/art/libnativeloader/native_loader.cpp
+@@ -290,6 +290,13 @@
+     c_library_path = library_path_utf_chars.c_str();
+   }
+ 
++#if defined(__APPLE__)
++  // Bootstrap core JNI has no Java classloader search path. Resolve its bare
++  // names through the signed Mach-O bundle/build rpaths, not cwd or DYLD env.
++  if (c_library_path.empty() && path != nullptr && strchr(path, '/') == nullptr) {
++    c_library_path = "@rpath";
++  }
++#endif
+   std::vector<std::string> library_paths = base::Split(c_library_path, ":");
+ 
+   for (const std::string& lib_path : library_paths) {

@@ -69,3 +69,13 @@ not no-op. Source/flag selection uses pinned Android.bp and verified Linux metad
 with OS-target changes recorded in CoreNative.cmake and the Darwin patch manifest.
 BoringSSL uses upstream Darwin OPENSSL_NO_ASM; portable zlib retains full compression
 semantics. ICU's real AOSP data initializer is enabled, not replaced with stub data.
+
+E2 uses a standard UIKit scene lifecycle with one background runner and at most
+one ART VM per process; scene reconnection never recreates the VM. The App embeds
+the same C++ VM harness and unmodified Java/JNI fixture. Native libraries have
+bundle-relative Mach-O rpaths and are all rebuilt for the Simulator SDK. The
+receipt captures loaded-image paths before VM destruction, then publishes success
+only after `DestroyJavaVM` returns successfully. The host runner verifies unique
+run identity, native-library locations, installed bytes and real high-heap movement.
+The 30-second run deadline is separate from Simulator OS boot setup. Failed
+receipts are never overwritten or accepted by increasing that deadline.

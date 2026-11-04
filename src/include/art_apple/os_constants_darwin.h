@@ -148,3 +148,7 @@
 #ifndef UDP_ENCAP_ESPINUDP_NON_IKE
 #define UDP_ENCAP_ESPINUDP_NON_IKE (-1)
 #endif
+
+#ifndef ARPHRD_ETHER
+#define ARPHRD_ETHER (-1)
+#endif
