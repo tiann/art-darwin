@@ -9,3 +9,34 @@ Implementation/validation contract: [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION
 Input provenance and reuse boundaries: [docs/SOURCES.md](docs/SOURCES.md).
 
 Downloaded sources live under `vendor/`; runtime data under `inputs/`; builds and raw receipts under `build/` and `evidence/`. These are intentionally not committed. Reproducible source locks, patches, build recipes and original tests are versioned.
+
+## Reproduce the current macOS checkpoint
+
+Use the verified private archives already in `incoming/` (transfer codes are
+one-time, not download URLs). Xcode, CMake/Ninja and Python 3.12+ are required.
+
+```sh
+# Only when vendor/aosp does not exist; never overwrites an existing source tree.
+/opt/homebrew/bin/python3 tools/materialize_sources.py
+/opt/homebrew/bin/cmake -S . -B build/macos -G Ninja \
+  -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_OSX_DEPLOYMENT_TARGET=14.4 \
+  -DPython3_EXECUTABLE=/opt/homebrew/bin/python3
+/opt/homebrew/bin/ninja -C build/macos -j 6
+/opt/homebrew/bin/ctest --test-dir build/macos --output-on-failure
+/opt/homebrew/bin/python3 tools/test_platform_sanitizers.py
+```
+
+Import runtime data separately with `tools/import_bundle.py` from the locked
+`art-core-r84-data-v1.tar.gz` into `inputs/core-r84`; import the locked high-heap
+v2 probe archive into `vendor/highheap-probe-v2`. All supplied archives and every
+extracted internal file must be hash-verified. Do not extract the complete Linux
+UAPI onto case-insensitive APFS; the source materializer applies the whitelist.
+
+```sh
+# This is the real E1 gate, currently expected to FAIL because core JNI is incomplete.
+# It writes a fresh build/macos/runtime-*/ directory and retains logs/identity/status.
+/opt/homebrew/bin/python3 tools/run_macos_probe.py
+```
+
+Current host tests and dylib loading do **not** pass E1/E2. See status for the
+precise Linux E0 acceptance, Apple startup failure and remaining core JNI work.

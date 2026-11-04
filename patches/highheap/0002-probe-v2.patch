@@ -1,0 +1,82 @@
+diff --git a/source/art/runtime/entrypoints/quick/quick_trampoline_entrypoints.cc b/source/art/runtime/entrypoints/quick/quick_trampoline_entrypoints.cc
+index b6ece4a8..f04764a9 100644
+--- a/source/art/runtime/entrypoints/quick/quick_trampoline_entrypoints.cc
++++ b/source/art/runtime/entrypoints/quick/quick_trampoline_entrypoints.cc
+@@ -809,8 +809,10 @@ void BuildQuickArgumentVisitor::Visit() {
+ // incoming reference arguments (so they survive GC). We invoke the invocation handler, which is a
+ // field within the proxy object, which will box the primitive arguments and deal with error cases.
+ extern "C" uint64_t artQuickProxyInvokeHandler(
+-    ArtMethod* proxy_method, mirror::Object* receiver, Thread* self, ArtMethod** sp)
++    ArtMethod* proxy_method, uint32_t receiver_reference, Thread* self, ArtMethod** sp)
+     REQUIRES_SHARED(Locks::mutator_lock_) {
++  // Quick argument registers contain StackReference bits, including the receiver.
++  mirror::Object* receiver = DecodeHeapReference<mirror::Object>(receiver_reference);
+   DCHECK(proxy_method->IsProxyMethod()) << proxy_method->PrettyMethod();
+   DCHECK(receiver->GetClass()->IsProxyClass()) << proxy_method->PrettyMethod();
+   // Ensure we don't get thread suspension until the object arguments are safely in jobjects.
+diff --git a/source/art/runtime/gc/space/space.cc b/source/art/runtime/gc/space/space.cc
+index cae9ce8f..249b621b 100644
+--- a/source/art/runtime/gc/space/space.cc
++++ b/source/art/runtime/gc/space/space.cc
+@@ -16,6 +16,8 @@
+ 
+ #include "space.h"
+ 
++#include "base/heap_reference.h"
++
+ #include <android-base/logging.h>
+ 
+ #include "base/macros.h"
+@@ -79,11 +81,12 @@ ContinuousMemMapAllocSpace* Space::AsContinuousMemMapAllocSpace() {
+ DiscontinuousSpace::DiscontinuousSpace(const std::string& name,
+                                        GcRetentionPolicy gc_retention_policy) :
+     Space(name, gc_retention_policy) {
+-  // TODO: Fix this if we ever support objects not in the low 32 bit.
+-  const size_t capacity = static_cast<size_t>(std::numeric_limits<uint32_t>::max());
+-  live_bitmap_ = accounting::LargeObjectBitmap::Create("large live objects", nullptr, capacity);
++  // Discontinuous allocations still share the single reference-addressable window.
++  uint8_t* begin = reinterpret_cast<uint8_t*>(HeapReferenceBase() + HeapReferencePageSize());
++  const size_t capacity = kHeapReferenceWindowSize - HeapReferencePageSize();
++  live_bitmap_ = accounting::LargeObjectBitmap::Create("large live objects", begin, capacity);
+   CHECK(live_bitmap_.IsValid());
+-  mark_bitmap_ = accounting::LargeObjectBitmap::Create("large marked objects", nullptr, capacity);
++  mark_bitmap_ = accounting::LargeObjectBitmap::Create("large marked objects", begin, capacity);
+   CHECK(mark_bitmap_.IsValid());
+ }
+ 
+diff --git a/source/art/runtime/native_stack_dump.cc b/source/art/runtime/native_stack_dump.cc
+index b7c36655..9933f6a8 100644
+--- a/source/art/runtime/native_stack_dump.cc
++++ b/source/art/runtime/native_stack_dump.cc
+@@ -21,7 +21,7 @@
+ 
+ #include <stdio.h>
+ 
+-#include "art_method.h"
++#include "art_method-inl.h"
+ 
+ // For DumpNativeStack.
+ #include <backtrace/Backtrace.h>
+@@ -304,7 +304,8 @@ static bool PcIsWithinQuickCode(ArtMethod* method, uintptr_t pc) NO_THREAD_SAFET
+     return pc == 0;
+   }
+   ClassLinker* class_linker = Runtime::Current()->GetClassLinker();
+-  if (class_linker->IsQuickGenericJniStub(entry_point) ||
++  if (method->IsProxyMethod() ||
++      class_linker->IsQuickGenericJniStub(entry_point) ||
+       class_linker->IsQuickResolutionStub(entry_point) ||
+       class_linker->IsQuickToInterpreterBridge(entry_point)) {
+     return false;
+diff --git a/source/art/runtime/runtime.cc b/source/art/runtime/runtime.cc
+index e20f8834..674e43b7 100644
+--- a/source/art/runtime/runtime.cc
++++ b/source/art/runtime/runtime.cc
+@@ -1427,7 +1427,7 @@ bool Runtime::Init(RuntimeArgumentMap&& runtime_options_in) {
+                                                  reinterpret_cast<uint8_t*>(kSentinelAddr),
+                                                  kPageSize,
+                                                  PROT_NONE,
+-                                                 /*low_4gb=*/ true,
++                                                 /*low_4gb=*/ HeapReferenceBase() == 0u,
+                                                  /*reuse=*/ false,
+                                                  /*reservation=*/ nullptr,
+                                                  /*error_msg=*/ nullptr);

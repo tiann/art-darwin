@@ -1,0 +1,678 @@
+diff --git a/art/libartbase/base/globals.h b/art/libartbase/base/globals.h
+--- a/art/libartbase/base/globals.h
++++ b/art/libartbase/base/globals.h
+@@ -36,7 +36,11 @@
+ 
+ // System page size. We check this against sysconf(_SC_PAGE_SIZE) at runtime, but use a simple
+ // compile-time constant so the compiler can generate better code.
++#if defined(__APPLE__) && defined(__aarch64__)
++static constexpr size_t kPageSize = 16384;
++#else
+ static constexpr size_t kPageSize = 4096;
++#endif
+ 
+ // Clion, clang analyzer, etc can falsely believe that "if (kIsDebugBuild)" always
+ // returns the same value. By wrapping into a call to another constexpr function, we force it
+diff --git a/art/libartbase/base/stl_util.h b/art/libartbase/base/stl_util.h
+--- a/art/libartbase/base/stl_util.h
++++ b/art/libartbase/base/stl_util.h
+@@ -278,9 +278,9 @@
+   std::optional<RealIter> end_;
+ };
+ 
+-template <typename Iter, typename Filter>
+-static inline IterationRange<FilterIterator<Iter, Filter>> Filter(
+-    IterationRange<Iter> it, Filter cond) {
++template <typename Iter, typename Predicate>
++static inline IterationRange<FilterIterator<Iter, Predicate>> Filter(
++    IterationRange<Iter> it, Predicate cond) {
+   auto end = it.end();
+   auto start = std::find_if(it.begin(), end, cond);
+   return MakeIterationRange(FilterIterator(start, cond, std::make_optional(end)),
+diff --git a/art/libartbase/base/endian_utils.h b/art/libartbase/base/endian_utils.h
+--- a/art/libartbase/base/endian_utils.h
++++ b/art/libartbase/base/endian_utils.h
+@@ -18,7 +18,17 @@
+ #define ART_LIBARTBASE_BASE_ENDIAN_UTILS_H_
+ 
+ #include <stdint.h>
++#include <string.h>
++#if defined(__APPLE__)
++#include <libkern/OSByteOrder.h>
++#ifndef htobe16
++#define htobe16(x) OSSwapHostToBigInt16(x)
++#define htobe32(x) OSSwapHostToBigInt32(x)
++#define htobe64(x) OSSwapHostToBigInt64(x)
++#endif
++#else
+ #include <endian.h>
++#endif
+ #include <vector>
+ 
+ namespace art {
+diff --git a/art/libprofile/profile/profile_compilation_info.cc b/art/libprofile/profile/profile_compilation_info.cc
+--- a/art/libprofile/profile/profile_compilation_info.cc
++++ b/art/libprofile/profile/profile_compilation_info.cc
+@@ -1071,7 +1071,7 @@
+   }
+ 
+   // Write section infos.
+-  if (lseek64(fd, sizeof(FileHeader), SEEK_SET) != sizeof(FileHeader)) {
++  if (lseek(fd, sizeof(FileHeader), SEEK_SET) != sizeof(FileHeader)) {
+     return false;
+   }
+   SafeBuffer section_infos_buffer(section_index * 4u * sizeof(uint32_t));
+@@ -1412,7 +1412,7 @@
+     mem_map_cur_ = offset;
+     return true;
+   } else {
+-    if (lseek64(fd_, offset, SEEK_SET) != offset) {
++    if (lseek(fd_, offset, SEEK_SET) != offset) {
+       return false;
+     }
+     return true;
+diff --git a/art/runtime/signal_set.h b/art/runtime/signal_set.h
+--- a/art/runtime/signal_set.h
++++ b/art/runtime/signal_set.h
+@@ -21,7 +21,7 @@
+ 
+ #include <android-base/logging.h>
+ 
+-#if defined(__GLIBC__) || defined(ANDROID_HOST_MUSL)
++#if defined(__GLIBC__) || defined(ANDROID_HOST_MUSL) || defined(__APPLE__)
+ #define sigset64_t sigset_t
+ #define sigemptyset64 sigemptyset
+ #define sigaddset64 sigaddset
+diff --git a/art/runtime/base/mutex.h b/art/runtime/base/mutex.h
+--- a/art/runtime/base/mutex.h
++++ b/art/runtime/base/mutex.h
+@@ -33,7 +33,7 @@
+ #include "base/macros.h"
+ #include "locks.h"
+ 
+-#if defined(__linux__)
++#if defined(__linux__) || defined(__APPLE__)
+ #define ART_USE_FUTEXES 1
+ #else
+ #define ART_USE_FUTEXES 0
+diff --git a/art/runtime/base/mutex-inl.h b/art/runtime/base/mutex-inl.h
+--- a/art/runtime/base/mutex-inl.h
++++ b/art/runtime/base/mutex-inl.h
+@@ -25,7 +25,9 @@
+ #include "base/value_object.h"
+ #include "thread.h"
+ 
+-#if ART_USE_FUTEXES
++#if defined(__APPLE__)
++#include "art_apple/futex.h"
++#elif ART_USE_FUTEXES
+ #include "linux/futex.h"
+ #include "sys/syscall.h"
+ #ifndef SYS_futex
+@@ -40,7 +42,11 @@
+ #if ART_USE_FUTEXES
+ static inline int futex(volatile int *uaddr, int op, int val, const struct timespec *timeout,
+                         volatile int *uaddr2, int val3) {
++#if defined(__APPLE__)
++  return apple::Futex(uaddr, op, val, timeout, uaddr2, val3);
++#else
+   return syscall(SYS_futex, uaddr, op, val, timeout, uaddr2, val3);
++#endif
+ }
+ #endif  // ART_USE_FUTEXES
+ 
+diff --git a/art/runtime/thread.cc b/art/runtime/thread.cc
+--- a/art/runtime/thread.cc
++++ b/art/runtime/thread.cc
+@@ -22,6 +22,9 @@
+ #include <stdlib.h>
+ #include <sys/resource.h>
+ #include <sys/time.h>
++#if defined(__APPLE__)
++#include <mach/mach.h>
++#endif
+ 
+ #if __has_feature(hwaddress_sanitizer)
+ #include <sanitizer/hwasan_interface.h>
+@@ -114,7 +117,9 @@
+ #include "verify_object.h"
+ #include "well_known_classes.h"
+ 
+-#if ART_USE_FUTEXES
++#if defined(__APPLE__)
++#include "art_apple/futex.h"
++#elif ART_USE_FUTEXES
+ #include "linux/futex.h"
+ #include "sys/syscall.h"
+ #ifndef SYS_futex
+@@ -1420,9 +1425,23 @@
+   clock_gettime(cpu_clock_id, &now);
+   return static_cast<uint64_t>(now.tv_sec) * UINT64_C(1000000) +
+          static_cast<uint64_t>(now.tv_nsec) / UINT64_C(1000);
+-#else  // __APPLE__
++#elif defined(__APPLE__)
++  thread_basic_info_data_t info;
++  mach_msg_type_number_t count = THREAD_BASIC_INFO_COUNT;
++  kern_return_t kr = thread_info(pthread_mach_thread_np(tlsPtr_.pthread_self),
++                                THREAD_BASIC_INFO,
++                                reinterpret_cast<thread_info_t>(&info), &count);
++  if (kr != KERN_SUCCESS) {
++    LOG(WARNING) << "thread_info(THREAD_BASIC_INFO) failed: " << kr;
++    return UINT64_MAX;  // Explicit unavailable sentinel, not fabricated CPU time.
++  }
++  return (static_cast<uint64_t>(info.user_time.seconds) +
++          static_cast<uint64_t>(info.system_time.seconds)) * UINT64_C(1000000) +
++         static_cast<uint64_t>(info.user_time.microseconds) +
++         static_cast<uint64_t>(info.system_time.microseconds);
++#else
+   UNIMPLEMENTED(WARNING);
+-  return -1;
++  return UINT64_MAX;
+ #endif
+ }
+ 
+diff --git a/art/runtime/thread_list.cc b/art/runtime/thread_list.cc
+--- a/art/runtime/thread_list.cc
++++ b/art/runtime/thread_list.cc
+@@ -49,7 +49,9 @@
+ #include "trace.h"
+ #include "well_known_classes.h"
+ 
+-#if ART_USE_FUTEXES
++#if defined(__APPLE__)
++#include "art_apple/futex.h"
++#elif ART_USE_FUTEXES
+ #include "linux/futex.h"
+ #include "sys/syscall.h"
+ #ifndef SYS_futex
+diff --git a/art/runtime/arch/arm64/context_arm64.h b/art/runtime/arch/arm64/context_arm64.h
+--- a/art/runtime/arch/arm64/context_arm64.h
++++ b/art/runtime/arch/arm64/context_arm64.h
+@@ -95,7 +95,8 @@
+   // Pointers to register locations, initialized to null or the specific registers below. We need
+   // an additional one for the PC.
+   uintptr_t* gprs_[kNumberOfXRegisters + 1];
+-  uint64_t * fprs_[kNumberOfDRegisters];
++  static_assert(sizeof(uintptr_t) == sizeof(uint64_t));
++  uintptr_t* fprs_[kNumberOfDRegisters];
+   // Hold values for sp, pc and arg0 if they are not located within a stack frame.
+   uintptr_t sp_, pc_, arg0_;
+ };
+diff --git a/art/runtime/arch/arm64/context_arm64.cc b/art/runtime/arch/arm64/context_arm64.cc
+--- a/art/runtime/arch/arm64/context_arm64.cc
++++ b/art/runtime/arch/arm64/context_arm64.cc
+@@ -32,7 +32,7 @@
+ namespace art {
+ namespace arm64 {
+ 
+-static constexpr uint64_t gZero = 0;
++static constexpr uintptr_t gZero = 0;
+ 
+ void Arm64Context::Reset() {
+   std::fill_n(gprs_, arraysize(gprs_), nullptr);
+@@ -81,7 +81,7 @@
+ 
+ void Arm64Context::SmashCallerSaves() {
+   // This needs to be 0 because we want a null/zero return value.
+-  gprs_[X0] = const_cast<uint64_t*>(&gZero);
++  gprs_[X0] = const_cast<uintptr_t*>(&gZero);
+   gprs_[X1] = nullptr;
+   gprs_[X2] = nullptr;
+   gprs_[X3] = nullptr;
+diff --git a/art/runtime/jit/jit.cc b/art/runtime/jit/jit.cc
+--- a/art/runtime/jit/jit.cc
++++ b/art/runtime/jit/jit.cc
+@@ -188,6 +188,10 @@
+       fd_methods_size_(0) {}
+ 
+ Jit* Jit::Create(JitCodeCache* code_cache, JitOptions* options) {
++#if defined(__APPLE__)
++  LOG(FATAL) << "ART Apple E0-E2 forbids JIT creation";
++  UNREACHABLE();
++#else
+   if (jit_load_ == nullptr) {
+     LOG(WARNING) << "Not creating JIT: library not loaded";
+     return nullptr;
+@@ -231,6 +235,7 @@
+   // Notify native debugger about the classes already loaded before the creation of the jit.
+   jit->DumpTypeInfoForLoadedTypes(Runtime::Current()->GetClassLinker());
+   return jit.release();
++#endif
+ }
+ 
+ template <typename T>
+@@ -244,6 +249,10 @@
+ }
+ 
+ bool Jit::LoadCompilerLibrary(std::string* error_msg) {
++#if defined(__APPLE__)
++  *error_msg = "ART Apple E0-E2 forbids loading a JIT compiler";
++  return false;
++#else
+   jit_library_handle_ = dlopen(
+       kIsDebugBuild ? "libartd-compiler.so" : "libart-compiler.so", RTLD_NOW);
+   if (jit_library_handle_ == nullptr) {
+@@ -257,6 +266,7 @@
+     return false;
+   }
+   return true;
++#endif
+ }
+ 
+ bool Jit::CompileMethod(ArtMethod* method,
+@@ -620,6 +630,9 @@
+ }
+ 
+ void Jit::NotifyZygoteCompilationDone() {
++#if defined(__APPLE__)
++  LOG(FATAL) << "ART Apple E0-E2 does not support zygote JIT image remapping";
++#else
+   if (fd_methods_ == -1) {
+     return;
+   }
+@@ -746,6 +759,7 @@
+   // The private mapping created for this process has been mremaped. We can
+   // reset it.
+   child_mapping_methods.Reset();
++#endif
+ }
+ 
+ class JitCompileTask final : public Task {
+@@ -1038,6 +1052,9 @@
+ }
+ 
+ void Jit::MapBootImageMethods() {
++#if defined(__APPLE__)
++  LOG(FATAL) << "ART Apple E0-E2 does not support zygote JIT image remapping";
++#else
+   if (Runtime::Current()->IsJavaDebuggable()) {
+     LOG(INFO) << "Not mapping boot image methods due to process being debuggable";
+     return;
+@@ -1159,6 +1176,7 @@
+   // reset it.
+   child_mapping_methods.Reset();
+   LOG(INFO) << "Successfully mapped boot image methods";
++#endif
+ }
+ 
+ bool Jit::InZygoteUsingJit() {
+diff --git a/art/runtime/monitor_pool.h b/art/runtime/monitor_pool.h
+--- a/art/runtime/monitor_pool.h
++++ b/art/runtime/monitor_pool.h
+@@ -189,11 +189,11 @@
+   // Size of a monitor, rounded up to a multiple of alignment.
+   static constexpr size_t kAlignedMonitorSize = (sizeof(Monitor) + kMonitorAlignment - 1) &
+                                                 -kMonitorAlignment;
+-  // As close to a page as we can get seems a good start.
+-  static constexpr size_t kChunkCapacity = kPageSize / kAlignedMonitorSize;
+-  // Chunk size that is referenced in the id. We can collapse this to the actually used storage
+-  // in a chunk, i.e., kChunkCapacity * kAlignedMonitorSize, but this will mean proper divisions.
+-  static constexpr size_t kChunkSize = kPageSize;
++  // Logical malloc-backed chunks, not VM mappings. Keep the 4 KiB ID geometry
++  // independent of the host page size: 16 KiB would overflow the 28-bit ID space
++  // with the existing list limits. No host mapping/page alignment is weakened.
++  static constexpr size_t kChunkSize = 4096;
++  static constexpr size_t kChunkCapacity = kChunkSize / kAlignedMonitorSize;
+   static_assert(IsPowerOfTwo(kChunkSize), "kChunkSize must be power of 2");
+   // The number of chunks of storage that can be referenced by the initial chunk list.
+   // The total number of usable monitor chunks is typically 255 times this number, so it
+diff --git a/art/runtime/entrypoints/quick/quick_alloc_entrypoints.cc b/art/runtime/entrypoints/quick/quick_alloc_entrypoints.cc
+--- a/art/runtime/entrypoints/quick/quick_alloc_entrypoints.cc
++++ b/art/runtime/entrypoints/quick/quick_alloc_entrypoints.cc
+@@ -194,7 +194,7 @@
+ }
+ 
+ // Generate the entrypoint functions.
+-#if !defined(__APPLE__) || !defined(__LP64__)
++#if !defined(__APPLE__) || !defined(__LP64__) || defined(__aarch64__)
+ GENERATE_ENTRYPOINTS(_dlmalloc)
+ GENERATE_ENTRYPOINTS(_rosalloc)
+ GENERATE_ENTRYPOINTS(_bump_pointer)
+@@ -215,7 +215,7 @@
+ }
+ 
+ void ResetQuickAllocEntryPoints(QuickEntryPoints* qpoints) {
+-#if !defined(__APPLE__) || !defined(__LP64__)
++#if !defined(__APPLE__) || !defined(__LP64__) || defined(__aarch64__)
+   switch (entry_points_allocator) {
+     case gc::kAllocatorTypeDlMalloc: {
+       SetQuickAllocEntryPoints_dlmalloc(qpoints, entry_points_instrumented);
+diff --git a/art/runtime/entrypoints/quick/quick_trampoline_entrypoints.cc b/art/runtime/entrypoints/quick/quick_trampoline_entrypoints.cc
+--- a/art/runtime/entrypoints/quick/quick_trampoline_entrypoints.cc
++++ b/art/runtime/entrypoints/quick/quick_trampoline_entrypoints.cc
+@@ -15,6 +15,9 @@
+  */
+ 
+ #include "art_method-inl.h"
++#if defined(__APPLE__) && defined(__aarch64__)
++#include "art_apple/native_call_frame.h"
++#endif
+ #include "base/callee_save_type.h"
+ #include "base/enums.h"
+ #include "callee_save_frame.h"
+@@ -1434,6 +1437,9 @@
+  *
+  * void PushStack(uintptr_t): Push a value to the stack.
+  */
++#if defined(__APPLE__) && defined(__aarch64__)
++template<class T> using BuildNativeCallFrameStateMachine = apple::NativeCallFrame<T>;
++#else
+ template<class T> class BuildNativeCallFrameStateMachine {
+  public:
+ #if defined(__arm__)
+@@ -1701,6 +1707,8 @@
+   T* const delegate_;             // What Push implementation gets called
+ };
+ 
++#endif
++
+ // Computes the sizes of register stacks and call stack area. Handling of references can be extended
+ // in subclasses.
+ //
+@@ -1744,7 +1752,11 @@
+         case Primitive::kPrimChar:
+         case Primitive::kPrimShort:
+         case Primitive::kPrimInt:
++#if defined(__APPLE__) && defined(__aarch64__)
++          sm.AdvanceInt(0, Primitive::ComponentSize(cur_type_));
++#else
+           sm.AdvanceInt(0);
++#endif
+           break;
+         case Primitive::kPrimFloat:
+           sm.AdvanceFloat(0);
+@@ -1776,6 +1788,10 @@
+     // not optimizing registers, yet
+   }
+ 
++#if defined(__APPLE__) && defined(__aarch64__)
++  void PushStackAt(uint64_t, size_t, size_t) {}  // Counted by the state machine.
++#endif
++
+   void PushStack(uintptr_t /* val */) {
+     // counting is already done in the superclass
+   }
+@@ -1882,6 +1898,12 @@
+     *tmp = val;
+     cur_fpr_reg_ += 2;
+   }
++
++#if defined(__APPLE__) && defined(__aarch64__)
++  void PushStackAt(uint64_t bits, size_t offset, size_t width) {
++    memcpy(reinterpret_cast<uint8_t*>(cur_stack_arg_) + offset, &bits, width);
++  }
++#endif
+ 
+   void PushStack(uintptr_t val) {
+     *cur_stack_arg_ = val;
+@@ -2037,7 +2059,11 @@
+     case Primitive::kPrimChar:     // Fall-through.
+     case Primitive::kPrimShort:    // Fall-through.
+     case Primitive::kPrimInt:      // Fall-through.
++#if defined(__APPLE__) && defined(__aarch64__)
++      sm_.AdvanceInt(*reinterpret_cast<jint*>(GetParamAddress()), Primitive::ComponentSize(type));
++#else
+       sm_.AdvanceInt(*reinterpret_cast<jint*>(GetParamAddress()));
++#endif
+       current_vreg_ += 1u;
+       break;
+     case Primitive::kPrimVoid:
+diff --git a/art/runtime/arch/arm64/instruction_set_features_arm64.cc b/art/runtime/arch/arm64/instruction_set_features_arm64.cc
+--- a/art/runtime/arch/arm64/instruction_set_features_arm64.cc
++++ b/art/runtime/arch/arm64/instruction_set_features_arm64.cc
+@@ -32,6 +32,9 @@
+ #include "base/stl_util.h"
+ 
+ #include <cpu_features_macros.h>
++#if defined(__APPLE__)
++#include <sys/sysctl.h>
++#endif
+ 
+ #ifdef CPU_FEATURES_ARCH_AARCH64
+ // This header can only be included on aarch64 targets,
+@@ -267,7 +270,21 @@
+ }
+ 
+ Arm64FeaturesUniquePtr Arm64InstructionSetFeatures::FromCpuFeatures() {
+-#ifdef CPU_FEATURES_ARCH_AARCH64
++#if defined(__APPLE__) && defined(__aarch64__)
++  auto has = [](const char* name) {
++    int value = 0;
++    size_t size = sizeof(value);
++    if (sysctlbyname(name, &value, &size, nullptr, 0) != 0) {
++      if (errno != ENOENT) PLOG(WARNING) << "sysctlbyname " << name;
++      return false;  // An absent capability must not enable code using it.
++    }
++    return size == sizeof(value) && value != 0;
++  };
++  return Arm64FeaturesUniquePtr(new Arm64InstructionSetFeatures(false, false,
++      has("hw.optional.armv8_crc32"), has("hw.optional.arm.FEAT_LSE"),
++      has("hw.optional.arm.FEAT_FP16"), has("hw.optional.arm.FEAT_DotProd"),
++      has("hw.optional.arm.FEAT_SVE")));
++#elif defined(CPU_FEATURES_ARCH_AARCH64)
+   auto features = cpu_features::GetAarch64Info().features;
+   return Arm64FeaturesUniquePtr(new Arm64InstructionSetFeatures(false,
+                                                                 false,
+diff --git a/art/runtime/interpreter/mterp/nterp.cc b/art/runtime/interpreter/mterp/nterp.cc
+--- a/art/runtime/interpreter/mterp/nterp.cc
++++ b/art/runtime/interpreter/mterp/nterp.cc
+@@ -57,6 +57,11 @@
+ 
+ // The entrypoint for nterp, which ArtMethods can directly point to.
+ extern "C" void ExecuteNterpImpl() REQUIRES_SHARED(Locks::mutator_lock_);
++#if defined(__APPLE__)
++extern "C" void ExecuteNterpImpl() {
++  LOG(FATAL) << "nterp is unavailable in the Apple no-read-barrier switch-interpreter build";
++}
++#endif
+ 
+ const void* GetNterpEntryPoint() {
+   return reinterpret_cast<const void*>(interpreter::ExecuteNterpImpl);
+@@ -66,6 +71,9 @@
+  * Verify some constants used by the nterp interpreter.
+  */
+ void CheckNterpAsmConstants() {
++#if defined(__APPLE__)
++  CHECK(!IsNterpSupported()) << "Apple configuration unexpectedly enables nterp";
++#else
+   /*
+    * If we're using computed goto instruction transitions, make sure
+    * none of the handlers overflows the byte limit.  This won't tell
+@@ -79,6 +87,7 @@
+       LOG(FATAL) << "ERROR: unexpected asm interp size " << interp_size
+                  << "(did an instruction handler exceed " << width << " bytes?)";
+   }
++#endif
+ }
+ 
+ inline void UpdateHotness(ArtMethod* method) REQUIRES_SHARED(Locks::mutator_lock_) {
+diff --git a/art/runtime/nterp_helpers.cc b/art/runtime/nterp_helpers.cc
+--- a/art/runtime/nterp_helpers.cc
++++ b/art/runtime/nterp_helpers.cc
+@@ -202,7 +202,12 @@
+ uintptr_t NterpGetCatchHandler() {
+   // Nterp uses the same landing pad for all exceptions. The dex_pc_ptr set before
+   // longjmp will actually be used to jmp to the catch handler.
++#if defined(__APPLE__)
++  LOG(FATAL) << "nterp catch handler is unavailable in Apple switch-interpreter mode";
++  UNREACHABLE();
++#else
+   return reinterpret_cast<uintptr_t>(artNterpAsmInstructionEnd);
++#endif
+ }
+ 
+ bool CanMethodUseNterp(ArtMethod* method, InstructionSet isa) {
+diff --git a/art/runtime/native_stack_dump.cc b/art/runtime/native_stack_dump.cc
+--- a/art/runtime/native_stack_dump.cc
++++ b/art/runtime/native_stack_dump.cc
+@@ -20,6 +20,11 @@
+ #include <ostream>
+ 
+ #include <stdio.h>
++#if defined(__APPLE__)
++#include <execinfo.h>
++#include <cstdlib>
++#include "base/utils.h"
++#endif
+ 
+ #include "art_method-inl.h"
+ 
+@@ -425,13 +430,21 @@
+ 
+ #elif defined(__APPLE__)
+ 
+-void DumpNativeStack(std::ostream& os ATTRIBUTE_UNUSED,
+-                     pid_t tid ATTRIBUTE_UNUSED,
+-                     BacktraceMap* existing_map ATTRIBUTE_UNUSED,
+-                     const char* prefix ATTRIBUTE_UNUSED,
+-                     ArtMethod* current_method ATTRIBUTE_UNUSED,
+-                     void* ucontext_ptr ATTRIBUTE_UNUSED,
+-                     bool skip_frames ATTRIBUTE_UNUSED) {
++void DumpNativeStack(std::ostream& os, pid_t tid, BacktraceMap*, const char* prefix,
++                     ArtMethod*, void*, bool skip_frames) {
++  if (static_cast<uint32_t>(tid) != GetTid()) {
++    os << prefix << "Darwin remote native unwinding unavailable for tid " << tid << "\n";
++    return;
++  }
++  void* frames[128];
++  int count = backtrace(frames, 128);
++  char** symbols = backtrace_symbols(frames, count);
++  for (int i = skip_frames ? 1 : 0; i < count; ++i) {
++    os << prefix << "#" << i << " " << frames[i];
++    if (symbols != nullptr) os << " " << symbols[i];
++    os << "\n";
++  }
++  free(symbols);
+ }
+ 
+ #else
+diff --git a/art/sigchainlib/sigchain.cc b/art/sigchainlib/sigchain.cc
+--- a/art/sigchainlib/sigchain.cc
++++ b/art/sigchainlib/sigchain.cc
+@@ -114,6 +114,8 @@
+ #error unsupported glibc version
+ #endif
+   constexpr const char* libc_name = "libc.so.6";
++#elif defined(__APPLE__)
++  constexpr const char* libc_name = "/usr/lib/libSystem.B.dylib";
+ #elif defined(ANDROID_HOST_MUSL)
+   constexpr const char* libc_name = "libc_musl.so";
+ #else
+@@ -213,8 +215,10 @@
+ #endif
+ 
+     handler_action.sa_sigaction = SignalChain::Handler;
+-    handler_action.sa_flags = SA_RESTART | SA_SIGINFO | SA_ONSTACK |
+-                              SA_UNSUPPORTED | SA_EXPOSE_TAGBITS;
++    handler_action.sa_flags = SA_RESTART | SA_SIGINFO | SA_ONSTACK;
++#if !defined(__APPLE__)
++    handler_action.sa_flags |= SA_UNSUPPORTED | SA_EXPOSE_TAGBITS;
++#endif
+ 
+ #if defined(__BIONIC__)
+     linked_sigaction64(signo, &handler_action, &action_);
+@@ -240,12 +244,15 @@
+     //
+     // [1] https://github.com/mpe/linux-fullhistory/commit/c0f806c86fc8b07ad426df023f1a4bb0e53c64f6
+     // [2] https://lore.kernel.org/linux-arm-kernel/cover.1605235762.git.pcc@google.com/
+-#if !defined(__BIONIC__)
++#if !defined(__BIONIC__) && !defined(__APPLE__)
+ #define SA_RESTORER 0x04000000
+ #endif
+     kernel_supported_flags_ = SA_NOCLDSTOP | SA_NOCLDWAIT | SA_SIGINFO |
+                               SA_ONSTACK | SA_RESTART | SA_NODEFER |
+-                              SA_RESETHAND | SA_RESTORER;
++                              SA_RESETHAND;
++#if defined(SA_RESTORER)
++    kernel_supported_flags_ |= SA_RESTORER;
++#endif
+ 
+     // Determine whether the kernel supports SA_EXPOSE_TAGBITS. For newer
+     // kernels we use the flag support detection protocol described above. In
+@@ -253,10 +260,12 @@
+     // SA_UNSUPPORTED has been reserved as an unsupported flag. If the kernel
+     // did not clear it then we know that we have an old kernel that would not
+     // support SA_EXPOSE_TAGBITS anyway.
++#if !defined(__APPLE__)
+     if (!(handler_action.sa_flags & SA_UNSUPPORTED) &&
+         (handler_action.sa_flags & SA_EXPOSE_TAGBITS)) {
+       kernel_supported_flags_ |= SA_EXPOSE_TAGBITS;
+     }
++#endif
+   }
+ 
+   template <typename SigactionType>
+diff --git a/system/core/libutils/include/utils/RWLock.h b/system/core/libutils/include/utils/RWLock.h
+--- a/system/core/libutils/include/utils/RWLock.h
++++ b/system/core/libutils/include/utils/RWLock.h
+@@ -25,7 +25,7 @@
+ #endif
+ 
+ #include <utils/Errors.h>
+-#include <utils/ThreadDefs.h>
++// RWLock uses pthread types directly; no Android graphics/thread-priority declarations.
+ 
+ // ---------------------------------------------------------------------------
+ namespace android {
+diff --git a/system/unwinding/libbacktrace/BacktraceMap.cpp b/system/unwinding/libbacktrace/BacktraceMap.cpp
+--- a/system/unwinding/libbacktrace/BacktraceMap.cpp
++++ b/system/unwinding/libbacktrace/BacktraceMap.cpp
+@@ -21,6 +21,11 @@
+ #include <stdint.h>
+ #include <sys/types.h>
+ #include <unistd.h>
++#if defined(__APPLE__)
++#include <mach/mach.h>
++#include <mach/mach_vm.h>
++#include <cerrno>
++#endif
+ 
+ #include <log/log.h>
+ 
+@@ -103,24 +108,30 @@
+ 
+ bool BacktraceMap::Build() {
+ #if defined(__APPLE__)
+-  char
+-      cmd[sizeof(pid_t) * 3 + sizeof("vmmap -w -resident -submap -allSplitLibs -interleaved ") + 1];
+-  char line[1024];
+-  // cmd is guaranteed to always be big enough to hold this string.
+-  snprintf(cmd, sizeof(cmd), "vmmap -w -resident -submap -allSplitLibs -interleaved %d", pid_);
+-  FILE* fp = popen(cmd, "r");
+-  if (fp == nullptr) {
+-    return false;
++  // Use the public Mach VM query API, never spawn vmmap (unavailable on iOS).
++  if (pid_ != getpid()) { errno = ENOTSUP; return false; }
++  mach_vm_address_t address = 0;
++  natural_t depth = 0;
++  for (;;) {
++    mach_vm_size_t size = 0;
++    vm_region_submap_info_data_64_t info;
++    mach_msg_type_number_t count = VM_REGION_SUBMAP_INFO_COUNT_64;
++    kern_return_t kr = mach_vm_region_recurse(mach_task_self(), &address, &size, &depth,
++        reinterpret_cast<vm_region_recurse_info_t>(&info), &count);
++    if (kr == KERN_INVALID_ADDRESS) return true;
++    if (kr != KERN_SUCCESS || size == 0 || address > UINT64_MAX - size) {
++      errno = EIO; return false;
++    }
++    if (info.is_submap) { ++depth; continue; }
++    backtrace_map_t map;
++    map.start = address;
++    map.end = address + size;
++    map.flags = info.protection;
++    map.offset = info.offset;
++    maps_.push_back(map);
++    address += size;
+   }
+ 
+-  while (fgets(line, sizeof(line), fp)) {
+-    backtrace_map_t map;
+-    if (ParseLine(line, &map)) {
+-      maps_.push_back(map);
+-    }
+-  }
+-  pclose(fp);
+-  return true;
+ #else
+   return android::procinfo::ReadProcessMaps(pid_,
+                   [&](const android::procinfo::MapInfo& mapinfo) {

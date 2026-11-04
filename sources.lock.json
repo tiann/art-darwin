@@ -1,0 +1,227 @@
+{
+  "base": "android-13.0.0_r84",
+  "manifest_sha256": "526a6edeee724f6dc368e7c1d4a574fa647a02d92f10eac8a1cea6daf0405696",
+  "projects": {
+    "art": {
+      "revision": "aeeafbd459298788c7760f35d04e7c0568d192b5",
+      "remote": "https://android.googlesource.com/platform/art",
+      "import_method": "git archive exact official revision"
+    },
+    "libcore": {
+      "revision": "df86e79006af58910105b1ce8b07de65a7eaf931",
+      "remote": "https://android.googlesource.com/platform/libcore",
+      "import_method": "git archive exact official revision"
+    },
+    "libnativehelper": {
+      "revision": "49ecc5f1e97e810d27e2c6558abdde49e875349b",
+      "remote": "https://android.googlesource.com/platform/libnativehelper",
+      "import_method": "git archive exact official revision"
+    },
+    "system/libbase": {
+      "revision": "8436e04cfaa6c21be86b37e9599184d77c67faef",
+      "remote": "https://android.googlesource.com/platform/system/libbase",
+      "import_method": "git archive exact official revision"
+    },
+    "system/logging": {
+      "revision": "3296193706b2f04e1ff6c986a025bce0d99b7ba4",
+      "remote": "https://android.googlesource.com/platform/system/logging",
+      "import_method": "git archive exact official revision"
+    },
+    "system/libziparchive": {
+      "revision": "c00ca31711471f7623bfe11b9b74648727cdfba3",
+      "remote": "https://android.googlesource.com/platform/system/libziparchive",
+      "import_method": "git archive exact official revision"
+    },
+    "system/unwinding": {
+      "revision": "ccff6ed95a00daf470bf14ef7461499685042361",
+      "remote": "https://android.googlesource.com/platform/system/unwinding",
+      "import_method": "git archive exact official revision"
+    },
+    "system/libprocinfo": {
+      "revision": "25a50956ed0afd7abde33cbb99d7dd56ee61511d",
+      "remote": "https://android.googlesource.com/platform/system/libprocinfo",
+      "import_method": "git archive exact official revision"
+    },
+    "system/core": {
+      "revision": "2af20c4b262bdc46ffb6afe60184319b41829e5e",
+      "remote": "https://android.googlesource.com/platform/system/core",
+      "import_method": "git archive exact official revision"
+    },
+    "external/cpu_features": {
+      "revision": "f2eb1669a696ccf740aac27ea40d02afcf88d6b5",
+      "remote": "https://android.googlesource.com/platform/external/cpu_features",
+      "import_method": "git archive exact official revision"
+    },
+    "external/dlmalloc": {
+      "revision": "ec96486d81952c9c07dde5ea477ef33e37c521e5",
+      "remote": "https://android.googlesource.com/platform/external/dlmalloc",
+      "import_method": "git archive exact official revision"
+    },
+    "external/fmtlib": {
+      "revision": "1424396741302fb4722bdd63e19d84ab2475056d",
+      "remote": "https://android.googlesource.com/platform/external/fmtlib",
+      "import_method": "git archive exact official revision"
+    },
+    "external/boringssl": {
+      "revision": "62fa09ed43a813d8ff8e89d08a5ecf91dfba2a0a",
+      "remote": "https://android.googlesource.com/platform/external/boringssl",
+      "import_method": "git archive exact official revision"
+    },
+    "external/conscrypt": {
+      "revision": "6fd2027e2c13b1cc6210aa388de6f2dda404c4f9",
+      "remote": "https://android.googlesource.com/platform/external/conscrypt",
+      "import_method": "git archive exact official revision"
+    },
+    "external/icu": {
+      "revision": "2d5bbc3651d15d9c063f371e36dc18016ba48911",
+      "remote": "https://android.googlesource.com/platform/external/icu",
+      "import_method": "git archive exact official revision"
+    },
+    "external/expat": {
+      "revision": "e0834bf839d668bd39ae4fa94015e270ef1bd1b4",
+      "remote": "https://android.googlesource.com/platform/external/expat",
+      "import_method": "git archive exact official revision"
+    },
+    "external/zlib": {
+      "revision": "31f89f2cca2443fa5348e0de0d45aa475f0eaeea",
+      "remote": "https://android.googlesource.com/platform/external/zlib",
+      "import_method": "git archive exact official revision"
+    },
+    "external/lz4": {
+      "revision": "3256145e44f4e921ed22027233acb31f7d5d304d",
+      "remote": "https://android.googlesource.com/platform/external/lz4",
+      "import_method": "git archive exact official revision"
+    },
+    "external/lzma": {
+      "revision": "acfb0b80b751899760deb8c14730652a0a6f0fb1",
+      "remote": "https://android.googlesource.com/platform/external/lzma",
+      "import_method": "git archive exact official revision"
+    },
+    "external/libcxx": {
+      "revision": "e28a7a87d7ddb56f037cefa2c198f3d11022896d",
+      "remote": "https://android.googlesource.com/platform/external/libcxx",
+      "import_method": "git archive exact official revision"
+    },
+    "external/libcxxabi": {
+      "revision": "9b8c5479211a1a1dc5d35d399f88344fd1f18610",
+      "remote": "https://android.googlesource.com/platform/external/libcxxabi",
+      "import_method": "git archive exact official revision"
+    },
+    "external/fdlibm": {
+      "revision": "3712afa2cd33760df9b7bb1c2ccc2bef66cfd4cd",
+      "remote": "https://android.googlesource.com/platform/external/fdlibm",
+      "import_method": "git archive exact official revision"
+    },
+    "build/blueprint": {
+      "revision": "ca8f0e8e3571c866d69d34cbd47b3989abe8e8cd",
+      "remote": "https://android.googlesource.com/platform/build/blueprint",
+      "import_method": "git archive exact official revision"
+    },
+    "build/soong": {
+      "revision": "cef786fa78457bc0907650cc791d8f9fd1980504",
+      "remote": "https://android.googlesource.com/platform/build/soong",
+      "import_method": "git archive exact official revision"
+    },
+    "external/go-cmp": {
+      "revision": "963280ff1cb2d5259a0679cbc467fabb69b4f13a",
+      "remote": "https://android.googlesource.com/platform/external/go-cmp",
+      "import_method": "git archive exact official revision"
+    },
+    "external/golang-protobuf": {
+      "revision": "778fd2fe348de8c0dad75597fcaa7aced089ed2d",
+      "remote": "https://android.googlesource.com/platform/external/golang-protobuf",
+      "import_method": "git archive exact official revision"
+    },
+    "bionic": {
+      "revision": "e2b2fd5475b5da5866e481bd5b72ef4333032792",
+      "remote": "https://android.googlesource.com/platform/bionic",
+      "import_method": "git archive exact official revision",
+      "subpaths": [
+        "libc/include",
+        "libc/kernel/uapi",
+        "README.md",
+        "libc/NOTICE",
+        "libc/MODULE_LICENSE_BSD"
+      ]
+    },
+    "external/googletest": {
+      "revision": "1840bde20bfc67e7d00646ff1ac3906fd3838aa4",
+      "remote": "https://android.googlesource.com/platform/external/googletest",
+      "import_method": "git archive exact official revision"
+    }
+  },
+  "apple_import_constraints": {
+    "case_insensitive_filesystem": true,
+    "bionic": "Only libc declarations and ELF header whitelist from verified native-extra-v2; full UAPI extraction rejected for case collisions. Never add Bionic libc include directory before Apple SDK."
+  },
+  "source_patches": [
+    {
+      "file": "patches/highheap/0001-initial-v1.patch",
+      "sha256": "ad49c299ad3e1e66c446c50683fc7713e771e63dbbe83fb43dfaf0f7b8fd1638"
+    },
+    {
+      "file": "patches/highheap/0002-probe-v2.patch",
+      "sha256": "9fcbce0e06fe83b3da3d718a0646be5a1caca992b63e50cdd5491b73806e62e0"
+    },
+    {
+      "file": "patches/darwin/0001-platform-and-abi.patch",
+      "sha256": "e44d72277a94bdb975aab9fb1f986979a0d9772dfb04c212135ab0858f7fd6e1"
+    }
+  ],
+  "shared_probe": {
+    "dex_sha256": "85148386dcc8ab23652d6d7e59cc9cd87ee6cc2f94bee13e34f4d2ecd332c757",
+    "source": {
+      "probes/E0Probe.java": "76509aee6f65eee9c0e09acafa224af9f2b1fd5522d0b10fcc2dc108c1ff5b75",
+      "probes/E0Probe.cc": "9c09910761d8c82c7fc2de9c9cc701c52f595347063e669a39421518b3bfb423"
+    }
+  },
+  "archives": [
+    {
+      "name": "art-core-r84-data-v1.tar.gz",
+      "bytes": 15562643,
+      "sha256": "26d55433a6dfe24c770768ce333b22024e5ef07c1a532112003b4c118ae44050"
+    },
+    {
+      "name": "art-core-r84-deps-v1.tar.gz",
+      "bytes": 214138778,
+      "sha256": "219685c1d417a9a6dc1128fe2f5d857c9c00b2a40e1212cfbea947463c36f563"
+    },
+    {
+      "name": "art-core-r84-gtest-headers-v1.tar.gz",
+      "bytes": 900698,
+      "sha256": "fc38c22545498c2c22fffaad3a4bc2b533bd2b9a6eabd527511b4d09adf1482b"
+    },
+    {
+      "name": "art-core-r84-native-extra-v2.tar.gz",
+      "bytes": 1040445,
+      "sha256": "fe18fad0aa17eaf46b2865b6b3171983e424a2a58ad92711a3607bc17cbfe0e3"
+    },
+    {
+      "name": "art-core-r84-source-v1.tar.gz",
+      "bytes": 27475581,
+      "sha256": "ec9b832bde7c7bf4e3d590b57328b1a4fc930a4904ad53257434100bb2b55568"
+    },
+    {
+      "name": "art-e0-debug-receipt-v3.tar.gz",
+      "bytes": 12105,
+      "sha256": "b40c525ab4c66ab7b3c5e27769612ba26a48aac6fb920cd40b8b2a6a39bb29c8"
+    },
+    {
+      "name": "art-highheap-initial-v1.tar.gz",
+      "bytes": 204665,
+      "sha256": "56f20b4100ba7a341e2520f4b7d84b05222b8501c01b3152a219ace480967aef"
+    },
+    {
+      "name": "art-highheap-probe-v2.tar.gz",
+      "bytes": 84146,
+      "sha256": "9ba8c2abb6be42ccd8591262e8de47b040809463b518118e8fe637145721000c"
+    },
+    {
+      "name": "art-core-native-manifest-v1.tar.gz",
+      "path": "incoming/core-native-manifest-v1/art-core-native-manifest-v1.tar.gz",
+      "bytes": 794924,
+      "sha256": "7a4b799a926d6572988280b8050e6327a99c2ed0f74c68f42e9ad0b74384b2fd",
+      "kind": "build metadata only"
+    }
+  ]
+}

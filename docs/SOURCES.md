@@ -12,3 +12,40 @@ The user-designated Linux peer verified the original DEX/AOT inventory and is su
 Public source-level references include ART object_reference/ObjPtr/ShadowFrame/GC/runtime/core-JNI/NativeBridge implementations, Apple arm64 ABI documentation, XNU mach_loader hard-pagezero requirements and ld64 options. These are acknowledged source references, not a claim of an unread-source development process.
 
 No original LinuxRunner executor, Linux ABI, fakefs or runtime bridge source is permitted in the input closure or App. No full-ROM/native guest ELF/OAT execution is part of the host ART target.
+
+## Received inputs and reproducible port (2026-11-04)
+
+`sources.lock.json` records every private archive's byte length and SHA-256,
+upstream revisions, ordered high-heap/Darwin patches and the common probe DEX/source
+identities. Original archives are in ignored `incoming/`; pristine verified trees
+in ignored `vendor/{core-r84,deps-r84,native-extra-selected,gtest-r84}`; mutable
+sources in `vendor/aosp`. `tools/materialize_sources.py` verifies the archives and
+internal file manifests, clones a new tree and applies the ordered patches.
+
+The full Bionic UAPI extraction was rejected on case-insensitive APFS because
+case-distinct upstream names alias (for example xt_CONNMARK/xt_connmark). The
+original archive remained valid. All archive bytes were verified, then only the
+fdlibm/libc-declaration/ELF-header whitelist was extracted. Do not use the rejected
+`vendor/native-extra-r84` tree. Generated isolated ELF declarations retain notices
+and are not Bionic system-header replacements or an imported Linux runtime.
+
+Mac-owned patches are exported relative to the Linux v2 overlay, with exact
+before/after hashes in `patches/darwin/manifest.json`. High-heap patches remain
+separate under `patches/highheap`; originals and failed builds/runs remain ignored.
+`src/platform/fault_handler_arm64_darwin.cc` and `palette_darwin.cc` are explicitly
+AOSP-derived adapters retaining upstream headers. New synchronization, native ABI
+packing, build integration, tools and tests are original Apache-2.0 code. The
+shared `probes/E0Probe.*` are the Linux peer's original experiment fixtures,
+preserved byte-for-byte; they intentionally depend on private ART C++ interfaces.
+
+Referenced interfaces: AOSP r84 build/source declarations; public Linux futex
+operation semantics for ART's native wait protocol; Apple's arm64 calling
+convention, pthread/Mach/signal APIs and SDK headers. No neo/LinuxRunner futex,
+executor, ABI or bridge implementation was used for this port.
+
+The metadata-only `art-core-native-manifest-v1` archive and its 85 internal files
+were verified locally. It records the peer's accepted release/debug core-native
+closure (19 modules, 904 TUs each; 2,363 input hashes checked on Linux), not Apple
+compile settings or a host-execution claim. Its private source commit is
+`5ecdd63dce4f4fcc8ce625de9f89c4a619ecdc78`. The archive identity is locked; no
+peer ELF or toolchain binary is imported into the Apple target.

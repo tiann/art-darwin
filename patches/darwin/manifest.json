@@ -1,0 +1,138 @@
+{
+  "base": "r84 + highheap initial v1 + increment v2",
+  "patch_sha256": "e44d72277a94bdb975aab9fb1f986979a0d9772dfb04c212135ab0858f7fd6e1",
+  "files": [
+    {
+      "path": "art/libartbase/base/globals.h",
+      "base_source": "vendor/core-r84/source/art/libartbase/base/globals.h",
+      "before_sha256": "e04bf5c1a78401eac44d369f63d38f22eb3010a2563c642793caf6a116f799d5",
+      "after_sha256": "0a7491157f115ca2f99a396b98a9be5b6362ae9ce90fa4d264b412fc47bad40a"
+    },
+    {
+      "path": "art/libartbase/base/stl_util.h",
+      "base_source": "vendor/core-r84/source/art/libartbase/base/stl_util.h",
+      "before_sha256": "4563f2de78815b70032d9727f86117cc391abe72a85d9c460bf36345bc973055",
+      "after_sha256": "4f2a307c7e00142719286f131c62a5de32a83e5417757ebd00dbcd5a6d7ff0a9"
+    },
+    {
+      "path": "art/libartbase/base/endian_utils.h",
+      "base_source": "vendor/core-r84/source/art/libartbase/base/endian_utils.h",
+      "before_sha256": "8480bbda0e866179bfaa5fddaecaa593ea4bbe4345fe88e9fed7a6878555f5ef",
+      "after_sha256": "546e4a44e4c184139ac898f6f532082c5cd4e17a98fb3898dc5121515e439213"
+    },
+    {
+      "path": "art/libprofile/profile/profile_compilation_info.cc",
+      "base_source": "vendor/core-r84/source/art/libprofile/profile/profile_compilation_info.cc",
+      "before_sha256": "d64b3d1fde502fd552a751f49511eb1a4cddf8a3a7c9fe924f99f6906ac8a1e0",
+      "after_sha256": "4d82b2eb5c393c6e132df5b8034e367c5447c2a7439a7150271f2cd5027eef4f"
+    },
+    {
+      "path": "art/runtime/signal_set.h",
+      "base_source": "vendor/core-r84/source/art/runtime/signal_set.h",
+      "before_sha256": "12929b0d0729baa3dae8640ff3492dbd704c65d53d6073b63b42556a17a83679",
+      "after_sha256": "f636e671f203e7b766e9f8cb3217b43c92b592c0cd7abc4a35dc4a2d6c0f3df4"
+    },
+    {
+      "path": "art/runtime/base/mutex.h",
+      "base_source": "vendor/core-r84/source/art/runtime/base/mutex.h",
+      "before_sha256": "c27a35ee7f45cd6e46b48db9b58dfc24a59e1d1cdcda1327fbd4a73a091f6a50",
+      "after_sha256": "647f621043c7cdcad04ff7346533676b32983c2bfa809796b59648d57a0edd35"
+    },
+    {
+      "path": "art/runtime/base/mutex-inl.h",
+      "base_source": "vendor/core-r84/source/art/runtime/base/mutex-inl.h",
+      "before_sha256": "ec3b55b8ec2f2518c64586092e3d6453475f67cf3813616e5065665a5c84ce77",
+      "after_sha256": "06ca4acf84f20797465a2e16cde4b29058cc1b2aa39dbe66cca4ef556ad3c4f5"
+    },
+    {
+      "path": "art/runtime/thread.cc",
+      "base_source": "vendor/core-r84/source/art/runtime/thread.cc",
+      "before_sha256": "241ceaef0158bf2b51fb430e544d6547ae0403488c5830d48eec19cdbf9b2eaf",
+      "after_sha256": "3afc51ca89f021b4e2d58ca258e1b18b3b9f183c475d06fda68cc900e9e2a4c2"
+    },
+    {
+      "path": "art/runtime/thread_list.cc",
+      "base_source": "vendor/core-r84/source/art/runtime/thread_list.cc",
+      "before_sha256": "c5bdffd19317d03c7240daf0f56080de536292e4c6b23154431cc87039d560b7",
+      "after_sha256": "bed728e40bd9fdcb30203a17c51c8c0b7759e5daa62a76ea54cd36bc1434db7c"
+    },
+    {
+      "path": "art/runtime/arch/arm64/context_arm64.h",
+      "base_source": "vendor/core-r84/source/art/runtime/arch/arm64/context_arm64.h",
+      "before_sha256": "ce70e149b3b29929066d623038fa536551d2c4e6a6565b27f49330ff53eb65ca",
+      "after_sha256": "204baaaaf7dce878e3c0ab76c2fdb0d0810f60f40d47fbd21c85443d5d21a52f"
+    },
+    {
+      "path": "art/runtime/arch/arm64/context_arm64.cc",
+      "base_source": "vendor/core-r84/source/art/runtime/arch/arm64/context_arm64.cc",
+      "before_sha256": "4fc6a241c35a17655636df6ce73698cfd4716224f79c1a407a961cab4a832f79",
+      "after_sha256": "30cbd4ee0163c260295aae17c0d7b4b4bdf1db6e53e4edd66198aa867235cc3e"
+    },
+    {
+      "path": "art/runtime/jit/jit.cc",
+      "base_source": "vendor/core-r84/source/art/runtime/jit/jit.cc",
+      "before_sha256": "9bc55702f15fb1232eadb9e6b68114f265c50e7d84051b22e086228efa2c5a28",
+      "after_sha256": "53dc82ced28da1bca1ad356a470e6b65867dc201a11087479b62146d0d932d05"
+    },
+    {
+      "path": "art/runtime/monitor_pool.h",
+      "base_source": "vendor/core-r84/source/art/runtime/monitor_pool.h",
+      "before_sha256": "3958c689499e3feba116e3132965b01024105d94abf3a6eb8ca6fd0e1726c5cc",
+      "after_sha256": "db6f0d5ada5f6b01e3fe11b07c6eba27655f169059d1f06a8ce290fded169e5b"
+    },
+    {
+      "path": "art/runtime/entrypoints/quick/quick_alloc_entrypoints.cc",
+      "base_source": "vendor/core-r84/source/art/runtime/entrypoints/quick/quick_alloc_entrypoints.cc",
+      "before_sha256": "2aeb535781875c60f83d38e09de338ce19f23c1277b2b97402400d56ee1724ee",
+      "after_sha256": "fc21e938078a532dc751d77e7a859ed70e27f862d31cefc06ee073ee931797cf"
+    },
+    {
+      "path": "art/runtime/entrypoints/quick/quick_trampoline_entrypoints.cc",
+      "base_source": "vendor/highheap-probe-v2/source/art/runtime/entrypoints/quick/quick_trampoline_entrypoints.cc",
+      "before_sha256": "356b409fba14464cc0e514db49604fba35883ed42132522a61b2c0f2c057e0be",
+      "after_sha256": "ae2a944705a57f3428c352eea9e613ecb58efb5506a5fe88a9f62b5afd7930cb"
+    },
+    {
+      "path": "art/runtime/arch/arm64/instruction_set_features_arm64.cc",
+      "base_source": "vendor/core-r84/source/art/runtime/arch/arm64/instruction_set_features_arm64.cc",
+      "before_sha256": "a5349c8ee51a0225c9e29b9c52c8d9f1e80d5219e6d5e7658987f610fd0f958d",
+      "after_sha256": "1fd43c0c05d43652ab3b1bf556fa23e1d3e5f15d909eb5d9ecfca3fa5a0c9e3e"
+    },
+    {
+      "path": "art/runtime/interpreter/mterp/nterp.cc",
+      "base_source": "vendor/core-r84/source/art/runtime/interpreter/mterp/nterp.cc",
+      "before_sha256": "1498a552f2b691aaf1eac9bc752c06673c5a151c52b22cbf345ace5b4ad810ba",
+      "after_sha256": "db9c322054215f8680b8049972fd44cb194416b38272b38156d8c93b445314b2"
+    },
+    {
+      "path": "art/runtime/nterp_helpers.cc",
+      "base_source": "vendor/core-r84/source/art/runtime/nterp_helpers.cc",
+      "before_sha256": "4dd4692ad5eb1f89541d0568403e1d314109431a013891bb42b0fbe2a38d07ad",
+      "after_sha256": "c571990b67f5b4a965525f00cd3aa6734bd71c1e566e1eea74b8cac7f7c0563f"
+    },
+    {
+      "path": "art/runtime/native_stack_dump.cc",
+      "base_source": "vendor/highheap-probe-v2/source/art/runtime/native_stack_dump.cc",
+      "before_sha256": "5944e8513ee21e56b97414ff8559373debe1b904821e8e0978e7c4f85eaccb19",
+      "after_sha256": "c908dc2b3e6e9ef6f25de96037372d554d8971b1a3ac7228a0457304ab1f3d0e"
+    },
+    {
+      "path": "art/sigchainlib/sigchain.cc",
+      "base_source": "vendor/core-r84/source/art/sigchainlib/sigchain.cc",
+      "before_sha256": "95b05701c063b08e8428111e36967e4d52048eb92f2d4f786e3b7eeefdd39cc0",
+      "after_sha256": "ad852089a2c30245ffe9fa15bbf7cce245c363d13c5026d265db1621c2e65c4d"
+    },
+    {
+      "path": "system/core/libutils/include/utils/RWLock.h",
+      "base_source": "vendor/deps-r84/source/system/core/libutils/include/utils/RWLock.h",
+      "before_sha256": "7819fc00e5c5ccd16507d87663f635d1700cddc1fdda591728da7582c2a1d988",
+      "after_sha256": "ff5979f5c8bc1d270a01e0e825f0351aadef9b68f7b1a3104335631a0578ce0e"
+    },
+    {
+      "path": "system/unwinding/libbacktrace/BacktraceMap.cpp",
+      "base_source": "vendor/deps-r84/source/system/unwinding/libbacktrace/BacktraceMap.cpp",
+      "before_sha256": "d2253e5658f7990853b0cd834cd7be0cfa1d1ea59bbc965f3f244773d421593e",
+      "after_sha256": "035e76dcf8d17a8f8954b8e56fe62a9feead74207f59a9a73db2fefe1981aabb"
+    }
+  ]
+}

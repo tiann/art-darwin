@@ -10,6 +10,8 @@ Mac: independent build system, Darwin platform layer, Apple ABI/static JNI entry
 - Native arm64 Apple Mach-O, one ART VM. No JIT, profile JIT, dex2oat subprocess or imported executable guest OAT.
 - C++ switch interpreter and image-less bootstrap. This does not eliminate static JNI/stack/quick-entrypoint ABI work.
 - Core DEX and native libraries must be version-matched. Native core ART private ABI components are rebuilt, not treated as arbitrary guest JNI.
+- Collector configuration: genuine SemiSpace moving collection (`-Xgc:SS`), no `ART_USE_READ_BARRIER` or `ART_READ_BARRIER_TYPE_IS_*` definitions (not definitions equal to zero). Keep GC, reference processing, write/card barriers and static generic-JNI/invoke/callee-save stubs. No claim for concurrent-copying/read-barrier support.
+- Single-VM managed spaces occupy one high-address window no larger than 4 GiB. Reference 0 is null; a non-null reference is `uint32_t(pointer - heap_base)`; the first base page is never used for objects. The base is fixed before first managed allocation and immutable thereafter. HeapReference/StackReference/GcRoot stay four bytes, and poisoning/CAS/forwarding all use the same encoding. Native metadata and entrypoints remain full pointers.
 - All supported managed spaces use the explicit high-heap encoding contract; null, bounds, poisoning, forwarding, atomic references, roots and GC writeback must agree. Native metadata/function pointers stay native pointers.
 - No low-4-GiB workaround, x86_64-only demonstration, disabled GC, toy reference codec, or unimplemented native method silently accepted.
 
@@ -28,3 +30,35 @@ E1: native macOS arm64 run with matched libraries and explicit no-JIT evidence.
 E2: actual independent arm64 Simulator run of the same suite, with installed/build identity checked. An SDK build or host probe does not pass E2.
 
 Keep failed cases and diagnostic logs. Do not increase deadlines to turn failures into passes. Save an independently reproducible commit at verified checkpoints.
+
+## Apple port details and explicit limits
+
+`ART_USE_CXX_INTERPRETER` is not a controlling macro in r84 and is not defined
+by this recipe. Actual switch selection comes from `-Xint`/forced interpretation
+and no read barriers: `IsNterpSupported` requires a read barrier, and
+`CanRuntimeUseNterp` rejects interpret-only mode. Runtime probe assertions, not
+build labels, are the final evidence.
+
+Apple arm64 uses 16 KiB host pages. The heap window code obtains the actual page
+size from `sysconf`, keeps its first page unallocated, aligns every owned mapping
+and uses an exclusive upper bound. MonitorPool's malloc-backed 4 KiB logical
+chunks are distinct from these mapping pages.
+
+The Darwin futex-shaped interface is an ART-internal native wait API, not guest
+Linux syscall emulation. Private WAIT/WAIT_BITSET/WAKE/WAKE_BITSET/REQUEUE are
+implemented; shared/PI/other operations fail. Pthread cancellation cannot leave
+stack waiters linked. It is not async-signal-safe and does not support virtual
+fork/multiple VMs. Absolute realtime waits use the realtime condition deadline;
+relative waits use a fixed monotonic deadline, never repeated full timeouts.
+
+Static assembly spelling conversion does not establish an ABI port by itself.
+The native-call state machine packs Apple stack arguments at natural widths,
+while the ART managed quick ABI retains its own slots and encoded references.
+Native metadata/entrypoints stay full pointers. arm64e pointer authentication is
+not supported by the current signal-context adapter. The separate native ABI
+fixture is not a substitute for the shared Java/JNI suite.
+
+The real VM runner always preserves failure exit/timeout and uses a fresh isolated
+Android data directory with a fixed 30-second bound. Host-only CTest deliberately
+does not include this still-failing E1 gate. It never prints the process-pass
+marker if JNI creation, Java probe or VM destruction fails.
