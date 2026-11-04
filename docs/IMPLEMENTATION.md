@@ -59,6 +59,13 @@ not supported by the current signal-context adapter. The separate native ABI
 fixture is not a substitute for the shared Java/JNI suite.
 
 The real VM runner always preserves failure exit/timeout and uses a fresh isolated
-Android data directory with a fixed 30-second bound. Host-only CTest deliberately
-does not include this still-failing E1 gate. It never prints the process-pass
+Android data directory with a fixed 30-second bound. The native macOS CTest suite now
+includes this actual E1 gate as a separate test. It never prints the process-pass
 marker if JNI creation, Java probe or VM destruction fails.
+
+
+Darwin core-native OS boundaries are explicit: unsupported Linux-only APIs throw,
+not no-op. Source/flag selection uses pinned Android.bp and verified Linux metadata,
+with OS-target changes recorded in CoreNative.cmake and the Darwin patch manifest.
+BoringSSL uses upstream Darwin OPENSSL_NO_ASM; portable zlib retains full compression
+semantics. ICU's real AOSP data initializer is enabled, not replaced with stub data.

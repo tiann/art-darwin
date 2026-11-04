@@ -49,3 +49,11 @@ closure (19 modules, 904 TUs each; 2,363 input hashes checked on Linux), not App
 compile settings or a host-execution claim. Its private source commit is
 `5ecdd63dce4f4fcc8ce625de9f89c4a619ecdc78`. The archive identity is locked; no
 peer ELF or toolchain binary is imported into the Apple target.
+
+The E1 core build now reuses the pinned ICU (including init/shim/stubdata), BoringSSL,
+Expat, fdlibm and zlib implementations, retaining all imported notices. libcore
+luni remains AOSP Apache-2.0; ojluni/OpenjdkJvm retain their upstream GPL/Classpath
+exception notices. Apple code changes are exported rather than silently relabeled.
+The explicit unavailable-JNI adapter uses the pinned JNI signatures and original
+exception-only boundary code; it is not a copy of a Linux runtime implementation.
+SDK CoreFoundation is used by OpenJDK's existing Darwin string normalization path.

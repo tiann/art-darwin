@@ -51,7 +51,7 @@ include(cmake/Dependencies.cmake)
 bp_sources(base_sources art/libartbase libartbase_defaults target.not_windows)
 art_enum_source(base_enums art/libartbase art_libartbase_operator_srcs)
 add_library(artbase STATIC ${base_sources} ${base_enums})
-target_link_libraries(artbase PUBLIC art_config android_base android_log ziparchive artpalette z)
+target_link_libraries(artbase PUBLIC art_config android_base android_log ziparchive artpalette art_z)
 
 bp_sources(dex_sources art/libdexfile libdexfile_defaults target.not_windows)
 art_enum_source(dex_enums art/libdexfile dexfile_operator_srcs)
@@ -185,10 +185,12 @@ add_executable(art-heap-window-test tests/heap_window_test.cc)
 target_link_libraries(art-heap-window-test PRIVATE artbase)
 add_test(NAME darwin-heap-window COMMAND art-heap-window-test)
 set_tests_properties(darwin-heap-window PROPERTIES TIMEOUT 15)
-# This harness really creates a VM and runs the shared probe. It is not part of
-# the host-only CTest suite while core JNI is incomplete; failures are recorded.
+# This harness really creates a VM and runs the shared probe. CoreNative.cmake
+# registers the actual E1 gate separately from the host-only checks.
 add_executable(art-vm-probe src/art_vm_probe.cc)
 target_include_directories(art-vm-probe PRIVATE "${AOSP_ROOT}/libnativehelper/include_jni")
 target_link_libraries(art-vm-probe PRIVATE art_runtime)
 add_library(e0probe SHARED probes/E0Probe.cc)
 target_link_libraries(e0probe PRIVATE art_config art_runtime)
+
+include(cmake/CoreNative.cmake)

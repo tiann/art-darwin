@@ -3,8 +3,9 @@
 """Run the shared high-heap probe in a new isolated macOS data directory.
 
 A failed startup is retained as failure, never promoted from host-only tests.
-This runner will become the E1 gate when the matching core JNI closure exists.
+This is the E1 gate; host-only checks do not substitute for its real Java run.
 """
+import argparse
 import hashlib
 import json
 import os
@@ -14,7 +15,10 @@ import subprocess
 import tempfile
 ROOT=Path(__file__).resolve().parents[1]
 def main():
-    b=ROOT/'build/macos';inputs=ROOT/'inputs/core-r84/runtime-inputs'
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--build',default='build/macos')
+    args=parser.parse_args();b=(ROOT/args.build).resolve()
+    if not b.is_relative_to(ROOT/'build'):raise ValueError('build must be isolated under build/')
+    inputs=ROOT/'inputs/core-r84/runtime-inputs'
     data=Path(tempfile.mkdtemp(prefix='runtime-',dir=b))
     for name in ['system','android-data','image-less']:(data/name).mkdir()
     env=dict(os.environ)
@@ -39,9 +43,11 @@ def main():
         except subprocess.TimeoutExpired:rc=None;timed_out=True
     output=(data/'run.log').read_text()
     passed=rc==0 and 'E0_PROBE_PASS mode=high' in output and 'ART_APPLE_PROBE_PROCESS_PASS' in output
+    native_libraries=sorted(f for f in (b/'lib').iterdir() if f.suffix in {'.so','.dylib'})
+    runtime_data=sorted(f for f in inputs.rglob('*') if f.is_file() and f.suffix != '.jar')
     receipt={'command':command,'data':str(data),'exit_code':rc,'timed_out':timed_out,
              'E1_pass':passed,'timeout_seconds':30,
-             'inputs':{str(f.relative_to(ROOT)):hashlib.sha256(f.read_bytes()).hexdigest() for f in jars+[dex,b/'bin/art-vm-probe',b/'lib/libart.dylib']}}
+             'inputs':{str(f.relative_to(ROOT)):hashlib.sha256(f.read_bytes()).hexdigest() for f in jars+[dex,b/'bin/art-vm-probe']+native_libraries+runtime_data}}
     (data/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
     print(json.dumps(receipt,indent=2));print(output[-16000:])
     raise SystemExit(0 if passed else 1)

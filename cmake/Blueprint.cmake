@@ -1,11 +1,18 @@
 # SPDX-License-Identifier: Apache-2.0
 function(bp_sources result relative module)
+  if(relative MATCHES "\\.bp$")
+    set(description "${AOSP_ROOT}/${relative}")
+    get_filename_component(relative "${relative}" DIRECTORY)
+  else()
+    set(description "${AOSP_ROOT}/${relative}/Android.bp")
+  endif()
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${description}")
   set(branch_args)
   foreach(branch IN LISTS ARGN)
     list(APPEND branch_args --branch "${branch}")
   endforeach()
   execute_process(COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/blueprint.py"
-    "${AOSP_ROOT}/${relative}/Android.bp" "${module}" ${branch_args}
+    "${description}" "${module}" ${branch_args}
     OUTPUT_VARIABLE json COMMAND_ERROR_IS_FATAL ANY)
   string(JSON count LENGTH "${json}")
   set(files)

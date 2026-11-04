@@ -27,7 +27,17 @@ art/runtime/nterp_helpers.cc
 art/runtime/native_stack_dump.cc
 art/sigchainlib/sigchain.cc
 system/core/libutils/include/utils/RWLock.h
-system/unwinding/libbacktrace/BacktraceMap.cpp'''.splitlines()
+system/unwinding/libbacktrace/BacktraceMap.cpp
+external/zlib/zutil.h
+art/openjdkjvm/OpenjdkJvm.cc
+libcore/luni/src/main/native/Portability.h
+libcore/luni/src/main/native/AsynchronousCloseMonitor.cpp
+libcore/ojluni/src/main/native/linux_close.cpp
+libcore/ojluni/src/main/native/UNIXProcess_md.c
+libcore/ojluni/src/main/native/FileDescriptor_md.c
+libcore/luni/src/main/native/libcore_io_Linux.cpp
+libcore/luni/src/main/native/android_system_OsConstants.cpp
+art/libartbase/base/time_utils.cc'''.splitlines()
 BASES=['highheap-probe-v2','highheap-initial-v1','core-r84','deps-r84','native-extra-selected','gtest-r84']
 def sha(data):return hashlib.sha256(data).hexdigest()
 def main():

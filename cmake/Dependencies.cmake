@@ -25,7 +25,7 @@ set_property(TARGET ziparchive PROPERTY CXX_STANDARD 20)
 target_include_directories(ziparchive PUBLIC "${AOSP_ROOT}/system/libziparchive/incfs_support/include"
   "${AOSP_ROOT}/external/googletest/googletest/include")
 target_compile_definitions(ziparchive PRIVATE ZLIB_CONST INCFS_SUPPORT_DISABLED=1 _FILE_OFFSET_BITS=64)
-target_link_libraries(ziparchive PUBLIC art_config android_base android_log z)
+target_link_libraries(ziparchive PUBLIC art_config android_base android_log art_z)
 
 # Native Mach scheduling; unsupported optional Android services report it.
 add_library(artpalette STATIC "${PROJECT_SOURCE_DIR}/src/platform/palette_darwin.cc")

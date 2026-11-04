@@ -33,10 +33,10 @@ extracted internal file must be hash-verified. Do not extract the complete Linux
 UAPI onto case-insensitive APFS; the source materializer applies the whitelist.
 
 ```sh
-# This is the real E1 gate, currently expected to FAIL because core JNI is incomplete.
+# This is the real E1 gate, now also included in the native macOS CTest suite.
 # It writes a fresh build/macos/runtime-*/ directory and retains logs/identity/status.
 /opt/homebrew/bin/python3 tools/run_macos_probe.py
 ```
 
-Current host tests and dylib loading do **not** pass E1/E2. See status for the
-precise Linux E0 acceptance, Apple startup failure and remaining core JNI work.
+E1 is backed by actual Java/GC/JNI execution, not merely host tests/dylib loading.
+E2 remains open. See status for the exact acceptance and unsupported API boundaries.

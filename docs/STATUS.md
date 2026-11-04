@@ -1,15 +1,61 @@
 # Current status
 
-Updated 2026-11-04. Independent workspace: `/Users/weishu/dev/github/art-apple`.
-**Linux E0 is validated in the agreed scope. Apple E1 and Simulator E2 are not accepted.**
+Updated 2026-11-05. Independent workspace: `/Users/weishu/dev/github/art-apple`.
+**E0 and macOS arm64 E1 are validated in the agreed single-VM scope. Simulator E2 is not yet accepted.**
 
 | Stage | Current evidence | Remaining gate |
 | --- | --- | --- |
 | E0 | User-designated Linux peer ran the same real-ART probe on stock, high-heap release, and high-heap debug + heap poisoning; all exited 0. Source patches, common DEX/JNI source and original receipts received and SHA-256 verified here. | Scope remains one VM, SemiSpace, no read barrier, image-less, no JIT/AOT; no claim for another collector, old images or zygote/multi-VM. |
-| E1 | Native arm64 C++ and static entrypoints compile; strict `libart.dylib` link and dyld load pass. Real VM startup reaches `Runtime::Start → InitNativeMethods`, then fails on absent `libicu_jni.so`. | Build matching ICU/libjavacore/libopenjdk/libopenjdkjvm and dependencies; run the complete shared probe, including actual moving GC/JNI on Apple. |
+| E1 | Native macOS arm64, matched Mach-O core JNI, complete unchanged shared Java/JNI probe PASS; actual SS moving GC above 4 GiB, JNI_CreateJavaVM and DestroyJavaVM succeed, exit 0. | Release/RelWithDebInfo single-VM scope only. Apple debug/poison not executed; Linux-only OS APIs remain explicit limitations below. |
 | E2 | Not built or run. No experimental App/device created. | Independent arm64 iOS Simulator App `dev.twoyi.artlab`, identical suite and installed/build identity receipts. |
 
 Physical-device work remains deferred. E3 guest-native bridging and E4 multi-VM/zygote are outside this request. This does not change neo P0–P3 acceptance.
+
+## macOS E1 execution (2026-11-05)
+
+- `evidence/run-macos-probe-4.log`: first complete run, exit 0, no timeout.
+- `evidence/run-macos-probe-5.log`: repeat after real monotonic/CPU clock integration
+  and explicit rejection of out-of-scope process APIs; exit 0, no timeout.
+- Actual high window `[0x7000000000, 0x7100000000)`, host pages 16384.
+  SS moved `0x70040a4850 → 0x700c004190`, GC count `0 → 1` in both runs.
+- Same locked DEX/source as Linux, unchanged. The suite checks forced interpretation,
+  no JIT or boot image, SS/no-RB, fields/arrays/reflection/annotation proxies,
+  exceptions, monitors/managed threads, CAS, local/global/weak JNI roots across
+  moving GC, callbacks, and native-thread attach/detach.
+- Every run creates fresh isolated data and retains its command, all core native
+  library/input hashes, log, exit and original **30-second** VM deadline.
+- Pinned core JNI links strictly, without dynamic-lookup unresolved-symbol escape:
+  ICU common 198 + initialization 2 + stubdata 1, ICU i18n 240, ICU JNI 13, checked-in
+  shim 1, javacore 21, OpenJDK 57 original TUs + explicit Linux-API rejection adapter,
+  OpenjdkJvm 1, nativehelper 7, BoringSSL 229 real C TUs (`OPENSSL_NO_ASM`), fdlibm 80,
+  Expat 3 and portable zlib 16. `tools/verify_core_sources.py` checks exact source sets
+  against received metadata with deliberate OS-target differences recorded.
+- ICU data initialization is explicitly enabled with `AOSP_ICU_INIT=1`; it reads
+  frozen ICU 70.1/TZ 2022a files. Native ICU, pipe and actual clock tests are distinct
+  from the Java acceptance run.
+- Source reconstruction: `vendor/aosp-e1-repro`, full byte/symlink comparison in
+  `evidence/source-reproduction-e1-compare.json`; original source hashes + 32-file
+  Darwin patch manifest remain versioned. Earlier failed exports/builds/runs remain.
+
+### E1 boundaries, not full Android compatibility
+
+`libcore.io.Linux` now calls native Darwin APIs for the selected portable paths;
+it is **not** a guest Linux ABI bridge. Linux netlink/packet addresses, capabilities,
+prctl, splice, sendfile, posix_fallocate, Linux peer-credential/multicast variants,
+NIO epoll/inotify/Linux filesystem dispatcher and fork/exec/process control are not
+implemented and throw `UnsupportedOperationException`. Missing SDK constants use
+explicit -1 sentinels, never invented Linux numeric values or success-zero flags.
+Other broad libcore networking/filesystem APIs are not covered by the shared suite.
+Upstream non-Bionic fdsan behavior is not Android ownership enforcement. The pipe2
+adapter is not fork-atomic; fork is unsupported. Full Conscrypt native/TLS, framework,
+zygote/multi-VM, old .art/.oat images, alternate collectors and performance claims
+remain outside this acceptance.
+
+The first pass exposed upstream approximate/unimplemented Apple CPU clocks; the
+repeat uses actual `clock_gettime` monotonic/thread/process clocks, tested separately.
+The optional low-address sentinel warning and upstream shutdown-thread warning are
+retained; both runs actually return from `DestroyJavaVM` and exit normally. This is
+not physical-device or Simulator execution.
 
 ## Linux E0 receipts (peer execution, not local Mac execution)
 
@@ -68,7 +114,7 @@ Earlier stock/proxy/large-object failures were retained by the Linux peer.
 - All seven frozen core JARs pass the actually built ART DexFileLoader verifier.
   DEX parsing is not Java execution.
 
-Host CTest: **6/6**, including **14 Python tooling tests**, synchronization,
+Prior host-only checkpoint CTest: **6/6**, including **14 Python tooling tests**, synchronization,
 native-call ABI, Darwin services, dylib load and heap-window mapping. Receipts:
 `evidence/ctest-final-checkpoint-v2.log` (rebuilt after the assembly-definition
 configuration fix), `evidence/platform-sanitizers.json`,
@@ -80,7 +126,7 @@ comparison errors; its failed receipt is retained. Receipts are in
 `evidence/source-reproduction*.json`; this is source reproduction, not a second
 independent runtime execution.
 
-### Actual Apple VM attempts — both failures
+### Earlier Apple VM attempts — failures retained
 
 1. `evidence/run-macos-probe-1.log`: reached the high window/image-less startup,
    then the upstream Darwin LP64 `ResetQuickAllocEntryPoints` fatal branch;
@@ -89,8 +135,11 @@ independent runtime execution.
 2. Enabled the existing normal allocation-entrypoint tables specifically for the
    now-built Apple arm64 stubs. `evidence/run-macos-probe-2.log`: reached native
    initialization and failed explicitly loading absent `libicu_jni.so`, exit 1,
-   no timeout. `JNI_CreateJavaVM` has **not returned success** and the shared
-   Java probe has **not run successfully on Apple**.
+   no timeout. At this checkpoint `JNI_CreateJavaVM` had not returned success.
+3. ICU compiled but initially missed `AOSP_ICU_INIT`: native data test failed with
+   U_FILE_ACCESS_ERROR. Enabling the actual Android-host initializer passed data
+   loading; `run-macos-probe-3.log` then failed on absent javacore. These failures
+   are not relabeled by the later complete runs.
 
 The low-address sentinel-page reservation warning is retained (hard pagezero
 makes that optional diagnostic address unavailable); it is not a managed-heap
@@ -98,15 +147,11 @@ fallback. The managed window stays high.
 
 ## Next work
 
-1. Build matching core JNI closure, starting with ICU JNI and its checked-in shim,
-   `libandroidicuinit` and stub-data dependencies, then javacore/openjdk/openjdkjvm.
-   Use upstream Darwin `OPENSSL_NO_ASM`, not Linux generated assembly. Precise Linux
-   source/define/include/compiler-dependency metadata has arrived: the archive
-   and 85 internal hashes passed verification (19 modules / 904 TUs per profile).
-2. Run `tools/run_macos_probe.py` unchanged, repair actual failures and retain logs.
-   Expand ABI validation to the real ART callback/exception/GC transitions.
-3. Only after E1 succeeds, create the dedicated E2 Simulator/App and run the same
-   suite with installed binary identity checked. No physical device work.
+Current CTest is **9/9** (16 Python tooling tests plus native checks, and the actual
+E1 Java/GC/JNI gate), recorded in `evidence/ctest-e1-final.log`. Commit this E1
+checkpoint before beginning the independent E2 Simulator App `dev.twoyi.artlab`.
+Run the identical suite with installed/build identities checked. Do not use neo's
+Simulator or bundle; no physical-device work.
 
 Original neo repository, ROM/prepared roots, old data and comparison App are
 untouched by this experiment. No old runtime implementation imported. No push

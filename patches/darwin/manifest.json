@@ -1,6 +1,6 @@
 {
   "base": "r84 + highheap initial v1 + increment v2",
-  "patch_sha256": "e44d72277a94bdb975aab9fb1f986979a0d9772dfb04c212135ab0858f7fd6e1",
+  "patch_sha256": "3c9448879205ccb86e33b3c69a704ddf69f349b2e6c11c51ae6c1425e6009355",
   "files": [
     {
       "path": "art/libartbase/base/globals.h",
@@ -133,6 +133,66 @@
       "base_source": "vendor/deps-r84/source/system/unwinding/libbacktrace/BacktraceMap.cpp",
       "before_sha256": "d2253e5658f7990853b0cd834cd7be0cfa1d1ea59bbc965f3f244773d421593e",
       "after_sha256": "035e76dcf8d17a8f8954b8e56fe62a9feead74207f59a9a73db2fefe1981aabb"
+    },
+    {
+      "path": "external/zlib/zutil.h",
+      "base_source": "vendor/deps-r84/source/external/zlib/zutil.h",
+      "before_sha256": "a9c4afa25ddfb17c3631351c9a73fae06650498cae035793c1c1e53a4946094f",
+      "after_sha256": "003b30f2a281a0c4b13076e3514f48f87e2f96017f3655a337a938a9b8ca311f"
+    },
+    {
+      "path": "art/openjdkjvm/OpenjdkJvm.cc",
+      "base_source": "vendor/core-r84/source/art/openjdkjvm/OpenjdkJvm.cc",
+      "before_sha256": "3c1b0f471e53244859f628ca0e72c5fd1e86c884eca3e1373a42fe9d17b4aa77",
+      "after_sha256": "b6b618321f1c487fcbdfa0f4054166716c281a7c09268bf8309939215d17b6ee"
+    },
+    {
+      "path": "libcore/luni/src/main/native/Portability.h",
+      "base_source": "vendor/core-r84/source/libcore/luni/src/main/native/Portability.h",
+      "before_sha256": "6a9abf76885930c2906daba3da97beeb0dce1df19ac9ad2d9ae6410e9c17a765",
+      "after_sha256": "00f633ec43b61a22fa47725b682065f4552a904c1baff78b19ae21becc4d42eb"
+    },
+    {
+      "path": "libcore/luni/src/main/native/AsynchronousCloseMonitor.cpp",
+      "base_source": "vendor/core-r84/source/libcore/luni/src/main/native/AsynchronousCloseMonitor.cpp",
+      "before_sha256": "74b233e69ea9887f6a62828bb860b7a4361c6020152f1ec784cbe45a9364cb54",
+      "after_sha256": "8c17efec4ef34ba74540b14e60c4628691827920aed9df93edd4041ef3cbfbed"
+    },
+    {
+      "path": "libcore/ojluni/src/main/native/linux_close.cpp",
+      "base_source": "vendor/core-r84/source/libcore/ojluni/src/main/native/linux_close.cpp",
+      "before_sha256": "364c294a14d8040d3ac41d80102344ddace317c08f8354c30ed6169b22f58e5c",
+      "after_sha256": "3b2cde886ad097727ad3dd2a47c66f5e06061f327277367369f3b1012f9a3e36"
+    },
+    {
+      "path": "libcore/ojluni/src/main/native/UNIXProcess_md.c",
+      "base_source": "vendor/core-r84/source/libcore/ojluni/src/main/native/UNIXProcess_md.c",
+      "before_sha256": "273ad2693f94d75da7869a5c329082b3ca1daa5c8c449ac163f0565d68660425",
+      "after_sha256": "d5cee421de71adb965355baba0e479f54737f429fce76211be7d5c8e58c07023"
+    },
+    {
+      "path": "libcore/ojluni/src/main/native/FileDescriptor_md.c",
+      "base_source": "vendor/core-r84/source/libcore/ojluni/src/main/native/FileDescriptor_md.c",
+      "before_sha256": "7b521d8eb2ee1f1a49a356738ad831091d24347b5d8fb402c90b95d11d7b9704",
+      "after_sha256": "3223dd11c19d5ad9d57da3d708c7af267634aafdda212bac964d7f9b3dbf1717"
+    },
+    {
+      "path": "libcore/luni/src/main/native/libcore_io_Linux.cpp",
+      "base_source": "vendor/core-r84/source/libcore/luni/src/main/native/libcore_io_Linux.cpp",
+      "before_sha256": "41979f0dd20f891a462c1a9fe76d506b8e6e141a8cc960cb0382f4d731cdd4ff",
+      "after_sha256": "981ff88f2e13fa28630a1b972d955e2968cdeacd2c8468977057fd6550365ca1"
+    },
+    {
+      "path": "libcore/luni/src/main/native/android_system_OsConstants.cpp",
+      "base_source": "vendor/core-r84/source/libcore/luni/src/main/native/android_system_OsConstants.cpp",
+      "before_sha256": "9d28d811ed70ebaeebc7a9b3e4cc0c00b0ec17412f90e4f1b94257979c9d0c79",
+      "after_sha256": "867701f23be5c4c169cf38ccdef76e0fb3915c70990d3d956229f6db910cd31d"
+    },
+    {
+      "path": "art/libartbase/base/time_utils.cc",
+      "base_source": "vendor/core-r84/source/art/libartbase/base/time_utils.cc",
+      "before_sha256": "2dccf3d2b08584fa67a5c830dac14bcdbe257673345adc21ad3f94b5311f2017",
+      "after_sha256": "37eacb4af1a91a5a02da19fc090b18e58ea584de8702d65897b036be7eaa37fa"
     }
   ]
 }
