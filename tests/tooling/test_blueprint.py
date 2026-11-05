@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-spec = importlib.util.spec_from_file_location('blueprint', Path(__file__).parents[1] / 'tools/blueprint.py')
+spec = importlib.util.spec_from_file_location('blueprint', Path(__file__).parents[2] / 'tools/build/blueprint.py')
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 

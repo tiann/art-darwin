@@ -14,7 +14,7 @@ import shutil
 import subprocess
 import tempfile
 from import_bundle import extract, sha256
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 EXTRA=['source/external/fdlibm','source/bionic/libc/include','source/bionic/libc/NOTICE',
  'source/bionic/libc/MODULE_LICENSE_BSD','source/bionic/README.md',
  'source/bionic/libc/kernel/uapi/linux/elf.h','source/bionic/libc/kernel/uapi/linux/elf-em.h',

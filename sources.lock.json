@@ -171,8 +171,8 @@
   "shared_probe": {
     "dex_sha256": "85148386dcc8ab23652d6d7e59cc9cd87ee6cc2f94bee13e34f4d2ecd332c757",
     "source": {
-      "probes/E0Probe.java": "76509aee6f65eee9c0e09acafa224af9f2b1fd5522d0b10fcc2dc108c1ff5b75",
-      "probes/E0Probe.cc": "9c09910761d8c82c7fc2de9c9cc701c52f595347063e669a39421518b3bfb423"
+      "tests/shared/E0Probe.java": "76509aee6f65eee9c0e09acafa224af9f2b1fd5522d0b10fcc2dc108c1ff5b75",
+      "tests/shared/E0Probe.cc": "9c09910761d8c82c7fc2de9c9cc701c52f595347063e669a39421518b3bfb423"
     }
   },
   "archives": [

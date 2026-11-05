@@ -64,13 +64,13 @@ target_link_libraries(artprofile PUBLIC dexfile)
 
 enable_testing()
 add_test(NAME build-tools COMMAND "${Python3_EXECUTABLE}" -m unittest discover
-  -s "${PROJECT_SOURCE_DIR}/tests" -p "test_*.py" -v)
+  -s "${PROJECT_SOURCE_DIR}/tests/tooling" -p "test_*.py" -v)
 
 # This validates actual upstream DEX parsing only, never VM execution/E0 acceptance.
-add_executable(art-dex-check src/dex_check.cc)
+add_executable(art-dex-check src/harness/dex_check.cc)
 target_link_libraries(art-dex-check PRIVATE dexfile)
 
-execute_process(COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/prepare_elf_headers.py"
+execute_process(COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/build/prepare_elf_headers.py"
   "${AOSP_ROOT}" "${CMAKE_BINARY_DIR}/generated" COMMAND_ERROR_IS_FATAL ANY)
 
 bp_sources(lzma_sources external/lzma/C liblzma)
@@ -94,7 +94,7 @@ add_library(art_asm_layout OBJECT "${AOSP_ROOT}/art/tools/cpp-define-generator/a
 target_link_libraries(art_asm_layout PRIVATE art_config)
 target_compile_options(art_asm_layout PRIVATE -S)
 add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/generated/asm_defines.h"
-  COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/run_generator.py"
+  COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/build/run_generator.py"
     "${CMAKE_BINARY_DIR}/generated/asm_defines.h" "${Python3_EXECUTABLE}"
     "${AOSP_ROOT}/art/tools/cpp-define-generator/make_header.py" $<TARGET_OBJECTS:art_asm_layout>
   DEPENDS art_asm_layout $<TARGET_OBJECTS:art_asm_layout> VERBATIM COMMAND_EXPAND_LISTS)
@@ -109,23 +109,23 @@ art_enum_source(runtime_enums art/runtime art_operator_srcs)
 list(FILTER runtime_sources EXCLUDE REGEX "/exec_utils\\.cc$")
 list(FILTER runtime_sources EXCLUDE REGEX "/arch/arm64/fault_handler_arm64\\.cc$")
 add_library(art_runtime_cpp OBJECT ${runtime_sources} ${runtime_enums}
-  src/platform/exec_utils_darwin.cc src/platform/fault_handler_arm64_darwin.cc)
+  src/platform/darwin/exec_utils_darwin.cc src/platform/darwin/fault_handler_arm64_darwin.cc)
 add_dependencies(art_runtime_cpp art_asm_header)
 target_link_libraries(art_runtime_cpp PRIVATE art_config artprofile artelf nativeloader)
 target_include_directories(art_config INTERFACE "${AOSP_ROOT}/external/googletest/googletest/include"
   "${AOSP_ROOT}/external/dlmalloc" "${AOSP_ROOT}/system/unwinding/libbacktrace/include"
   "${AOSP_ROOT}/system/unwinding/libunwindstack/include" "${AOSP_ROOT}/art/odrefresh/include")
 
-add_library(art_apple_platform STATIC src/platform/futex_darwin.cc)
+add_library(art_apple_platform STATIC src/platform/darwin/futex_darwin.cc)
 target_include_directories(art_apple_platform PUBLIC "${PROJECT_SOURCE_DIR}/src/include")
 target_link_libraries(art_runtime_cpp PRIVATE art_apple_platform)
-add_executable(art-platform-test tests/platform_test.cc src/platform/futex_darwin.cc)
+add_executable(art-platform-test tests/native/platform_test.cc src/platform/darwin/futex_darwin.cc)
 target_compile_definitions(art-platform-test PRIVATE ART_APPLE_FUTEX_TESTING=1)
 target_include_directories(art-platform-test PRIVATE "${PROJECT_SOURCE_DIR}/src/include")
 add_test(NAME darwin-platform COMMAND art-platform-test)
 set_tests_properties(darwin-platform PROPERTIES TIMEOUT 30)
 
-add_executable(art-native-abi-test tests/native_call_test.cc tests/native_call_arm64.S)
+add_executable(art-native-abi-test tests/native/native_call_test.cc tests/native/native_call_arm64.S)
 target_include_directories(art-native-abi-test PRIVATE "${PROJECT_SOURCE_DIR}/src/include")
 add_test(NAME darwin-native-call-abi COMMAND art-native-abi-test)
 
@@ -134,7 +134,7 @@ set(apple_asm)
 foreach(stem quick_entrypoints_arm64 jni_entrypoints_arm64 memcmp16_arm64)
   set(output "${CMAKE_BINARY_DIR}/generated/apple-asm/${stem}.S")
   add_custom_command(OUTPUT "${output}"
-    COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/prepare_apple_asm.py"
+    COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/build/prepare_apple_asm.py"
       --clang "${CMAKE_C_COMPILER}"
       --source "${AOSP_ROOT}/art/runtime/arch/arm64/${stem}.S" --output "${output}"
       --define ART_HEAP_BASE_RELATIVE=1 --define ART_DEFAULT_GC_TYPE_IS_SS=1
@@ -144,7 +144,7 @@ foreach(stem quick_entrypoints_arm64 jni_entrypoints_arm64 memcmp16_arm64)
     DEPENDS art_asm_header "${AOSP_ROOT}/art/runtime/arch/arm64/${stem}.S"
       "${AOSP_ROOT}/art/runtime/arch/arm64/asm_support_arm64.S"
       "${AOSP_ROOT}/art/runtime/arch/arm64/asm_support_arm64.h"
-      "${CMAKE_BINARY_DIR}/generated/asm_defines.h" tools/prepare_apple_asm.py
+      "${CMAKE_BINARY_DIR}/generated/asm_defines.h" tools/build/prepare_apple_asm.py
     VERBATIM)
   list(APPEND apple_asm "${output}")
 endforeach()
@@ -171,26 +171,26 @@ set_target_properties(art_runtime PROPERTIES OUTPUT_NAME art)
 add_library(art_backtrace_map STATIC EXCLUDE_FROM_ALL
   "${AOSP_ROOT}/system/unwinding/libbacktrace/BacktraceMap.cpp")
 target_link_libraries(art_backtrace_map PUBLIC art_config android_base)
-target_sources(art_runtime PRIVATE src/platform/odr_statslog_darwin.cc)
+target_sources(art_runtime PRIVATE src/platform/darwin/odr_statslog_darwin.cc)
 target_link_libraries(art_runtime PRIVATE art_backtrace_map)
-add_executable(art-darwin-services-test tests/darwin_services_test.cc)
+add_executable(art-darwin-services-test tests/native/darwin_services_test.cc)
 target_link_libraries(art-darwin-services-test PRIVATE artpalette sigchain art_backtrace_map)
 add_test(NAME darwin-services COMMAND art-darwin-services-test)
 set_tests_properties(darwin-services PROPERTIES TIMEOUT 15)
-add_executable(art-load-test tests/load_art_test.cc)
+add_executable(art-load-test tests/native/load_art_test.cc)
 target_include_directories(art-load-test PRIVATE "${AOSP_ROOT}/libnativehelper/include_jni")
 add_dependencies(art-load-test art_runtime)
 add_test(NAME darwin-art-load COMMAND art-load-test $<TARGET_FILE:art_runtime>)
-add_executable(art-heap-window-test tests/heap_window_test.cc)
+add_executable(art-heap-window-test tests/native/heap_window_test.cc)
 target_link_libraries(art-heap-window-test PRIVATE artbase)
 add_test(NAME darwin-heap-window COMMAND art-heap-window-test)
 set_tests_properties(darwin-heap-window PROPERTIES TIMEOUT 15)
 # This harness really creates a VM and runs the shared probe. CoreNative.cmake
 # registers the actual E1 gate separately from the host-only checks.
-add_executable(art-vm-probe src/art_vm_probe.cc)
+add_executable(art-vm-probe src/harness/art_vm_probe.cc)
 target_include_directories(art-vm-probe PRIVATE "${AOSP_ROOT}/libnativehelper/include_jni")
 target_link_libraries(art-vm-probe PRIVATE art_runtime)
-add_library(e0probe SHARED probes/E0Probe.cc)
+add_library(e0probe SHARED tests/shared/E0Probe.cc)
 target_link_libraries(e0probe PRIVATE art_config art_runtime)
 
 include(cmake/CoreNative.cmake)
@@ -200,12 +200,12 @@ if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
     message(FATAL_ERROR "Physical-device work is deferred; use the arm64 Simulator SDK.")
   endif()
   enable_language(OBJCXX)
-  add_executable(artlab MACOSX_BUNDLE src/simulator_app.mm src/art_vm_probe.cc)
+  add_executable(artlab MACOSX_BUNDLE app/simulator/main.mm src/harness/art_vm_probe.cc)
   target_compile_definitions(artlab PRIVATE ART_APPLE_EMBEDDED=1)
   target_compile_options(artlab PRIVATE "$<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>")
   target_include_directories(artlab PRIVATE "${AOSP_ROOT}/libnativehelper/include_jni")
   target_link_libraries(artlab PRIVATE art_runtime "-framework UIKit" "-framework Foundation" "-framework CoreGraphics")
   set_target_properties(artlab PROPERTIES OUTPUT_NAME ArtLab
-    MACOSX_BUNDLE_INFO_PLIST "${PROJECT_SOURCE_DIR}/app/Info.plist"
+    MACOSX_BUNDLE_INFO_PLIST "${PROJECT_SOURCE_DIR}/app/simulator/Info.plist"
     BUILD_WITH_INSTALL_RPATH TRUE INSTALL_RPATH "@executable_path/Frameworks")
 endif()

@@ -11,6 +11,36 @@ Updated 2026-11-05. Independent workspace: `/Users/weishu/dev/github/art-apple`.
 
 Physical-device work remains deferred. E3 guest-native bridging and E4 multi-VM/zygote are outside this request. This does not change neo P0–P3 acceptance.
 
+## Repository layout checkpoint (2026-11-05)
+
+The earlier E0–E2 execution receipts below remain the acceptance record. This
+checkpoint reorganizes repository paths, not runtime semantics or stage scope.
+See [Repository guide](REPOSITORY.md) for the new entry points and ownership.
+
+- 40 files moved into `app/simulator`, `src/harness`, `src/platform/darwin`,
+  `tests/{native,tooling,shared}` and `tools/{sources,build,macos,simulator}`.
+  All 25 existing native/header/fixture/manifest source files and all four patch
+  files (including the Darwin hash manifest) retain identical bytes. Existing
+  Python code changes are path substitutions only. The source lock changes only
+  the two shared-probe path keys, not their hashes, revisions or patch order.
+- Fresh reconstruction into `vendor/aosp-layout-repro-20261105` exactly matches
+  `vendor/aosp`: 41,218 regular files and 349 symlink targets.
+- Reconfigured/rebuilt macOS passes 9/9 CTest, including 28 Python tooling tests
+  and the real E1 VM gate. Receipt: `build/macos/runtime-_ahisl35/receipt.json`;
+  exit 0, no timeout, SS moves `0x70040a4850 -> 0x700c004190`, count `0 -> 1`,
+  and VM creation/destruction completes with the unchanged 30-second deadline.
+- Simulator configure/build, core-source verification and signed 53-file
+  packaging pass. **No new E2 App execution completed:** the recorded dedicated
+  UUID `B4252472-76D1-4EB2-B472-7CD9E7B90CAA` is absent from the device inventory.
+  The unchanged identity guard exits 1 before install/launch. No replacement
+  device, other App, timeout extension or guard bypass was used; the old device
+  record and `latest-run.json` remain unchanged.
+- Logs, before/after hashes, tool-path diff and device diagnostic are retained in
+  `evidence/repository-layout-20261105043213Z/`. This is a validated layout/macOS
+  regression and Simulator build/package checkpoint, not a new E2 run or any
+  physical-device claim. Existing inputs, builds and original receipts were not
+  deleted; build caches and the latest-package pointer were refreshed normally.
+
 ## Simulator E2 execution (2026-11-05)
 
 E1 checkpoint was committed as `60f710b6d6c89c2ee04f7260251bdb461eb611e5`
@@ -34,9 +64,9 @@ before the independent E2 work began.
   `IOSSIMULATOR` platform identity; no guest ELF, DYLD environment injection or
   generated executable closure is used. Signing is local ad hoc, no entitlements;
   all library rpaths are bundle-relative (`evidence/e2-platform-audit.json`).
-- `tools/package_simulator.py` checks the frozen data archive and internal hashes,
+- `tools/simulator/package_simulator.py` checks the frozen data archive and internal hashes,
   the shared Java/JNI sources and DEX, copies original notices, and retains native
-  platform/link identities and source/build hashes. `tools/run_simulator_probe.py`
+  platform/link identities and source/build hashes. `tools/simulator/run_simulator_probe.py`
   uses only the recorded dedicated UUID, fresh per-run data and unique receipts.
   Negative unit tests reject stale/partial results, missing or external libraries,
   nonmoving/low heaps, missing configuration, failed destruction and timeouts.
@@ -89,7 +119,7 @@ retained in successful runs, as in E1.
   ICU common 198 + initialization 2 + stubdata 1, ICU i18n 240, ICU JNI 13, checked-in
   shim 1, javacore 21, OpenJDK 57 original TUs + explicit Linux-API rejection adapter,
   OpenjdkJvm 1, nativehelper 7, BoringSSL 229 real C TUs (`OPENSSL_NO_ASM`), fdlibm 80,
-  Expat 3 and portable zlib 16. `tools/verify_core_sources.py` checks exact source sets
+  Expat 3 and portable zlib 16. `tools/sources/verify_core_sources.py` checks exact source sets
   against received metadata with deliberate OS-target differences recorded.
 - ICU data initialization is explicitly enabled with `AOSP_ICU_INIT=1`; it reads
   frozen ICU 70.1/TZ 2022a files. Native ICU, pipe and actual clock tests are distinct

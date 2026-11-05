@@ -3,7 +3,7 @@ import copy
 import importlib.util
 from pathlib import Path
 import unittest
-spec = importlib.util.spec_from_file_location('simulator_evidence', Path(__file__).parents[1]/'tools/simulator_evidence.py')
+spec = importlib.util.spec_from_file_location('simulator_evidence', Path(__file__).parents[2]/'tools/simulator/simulator_evidence.py')
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 
 

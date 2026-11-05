@@ -44,7 +44,7 @@ target_link_libraries(icu_jni PRIVATE icui18n icuuc nativehelper android_base an
 # not a guest ELF. dyld supports these names and CMake supplies @rpath IDs.
 set_target_properties(icu_jni PROPERTIES SUFFIX .so)
 
-add_executable(art-icu-data-test tests/icu_data_test.cc)
+add_executable(art-icu-data-test tests/native/icu_data_test.cc)
 target_link_libraries(art-icu-data-test PRIVATE icui18n icuuc)
 file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/icu-test-data")
 add_test(NAME darwin-icu-data COMMAND art-icu-data-test)
@@ -104,7 +104,7 @@ set_target_properties(openjdkjvm PROPERTIES DEBUG_POSTFIX d)
 
 bp_sources(openjdk_sources libcore/ojluni/src/main/native libopenjdk_native_srcs)
 list(FILTER openjdk_sources EXCLUDE REGEX "/(EPoll|LinuxNativeDispatcher|LinuxWatchService)\\.c$")
-add_library(openjdk SHARED ${openjdk_sources} src/platform/ojluni_linux_unavailable.c)
+add_library(openjdk SHARED ${openjdk_sources} src/platform/darwin/ojluni_linux_unavailable.c)
 target_compile_definitions(openjdk PRIVATE U_USING_ICU_NAMESPACE=0 _ALLBSD_SOURCE MACOSX)
 target_include_directories(openjdk PRIVATE "${LUNI_NATIVE}" "${OJLUNI_NATIVE}"
   "${AOSP_ROOT}/external/fdlibm")
@@ -120,13 +120,13 @@ endforeach()
 
 target_link_libraries(openjdk PRIVATE "-framework CoreFoundation")
 
-add_executable(art-libcore-platform-test tests/libcore_platform_test.cc)
+add_executable(art-libcore-platform-test tests/native/libcore_platform_test.cc)
 target_link_libraries(art-libcore-platform-test PRIVATE artbase)
 add_test(NAME darwin-libcore-platform COMMAND art-libcore-platform-test)
 set_tests_properties(darwin-libcore-platform PROPERTIES TIMEOUT 15)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
-  add_test(NAME darwin-art-vm COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/run_macos_probe.py" --build "${CMAKE_BINARY_DIR}")
+  add_test(NAME darwin-art-vm COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/macos/run_macos_probe.py" --build "${CMAKE_BINARY_DIR}")
   # The runner itself retains the original 30-second VM deadline; this outer
   # bound permits timeout cleanup/receipt writing but cannot turn a timeout into PASS.
   set_tests_properties(darwin-art-vm PROPERTIES TIMEOUT 35)

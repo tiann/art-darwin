@@ -28,6 +28,6 @@ target_compile_definitions(ziparchive PRIVATE ZLIB_CONST INCFS_SUPPORT_DISABLED=
 target_link_libraries(ziparchive PUBLIC art_config android_base android_log art_z)
 
 # Native Mach scheduling; unsupported optional Android services report it.
-add_library(artpalette STATIC "${PROJECT_SOURCE_DIR}/src/platform/palette_darwin.cc")
+add_library(artpalette STATIC "${PROJECT_SOURCE_DIR}/src/platform/darwin/palette_darwin.cc")
 target_include_directories(artpalette PRIVATE "${AOSP_ROOT}/art/libartpalette/system")
 target_link_libraries(artpalette PUBLIC art_config android_base)

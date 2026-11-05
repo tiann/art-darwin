@@ -11,7 +11,7 @@ function(bp_sources result relative module)
   foreach(branch IN LISTS ARGN)
     list(APPEND branch_args --branch "${branch}")
   endforeach()
-  execute_process(COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/blueprint.py"
+  execute_process(COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/build/blueprint.py"
     "${description}" "${module}" ${branch_args}
     OUTPUT_VARIABLE json COMMAND_ERROR_IS_FATAL ANY)
   string(JSON count LENGTH "${json}")
@@ -42,7 +42,7 @@ function(bp_sources result relative module)
 endfunction()
 
 function(art_enum_source result relative module)
-  execute_process(COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/blueprint.py"
+  execute_process(COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/build/blueprint.py"
     "${AOSP_ROOT}/${relative}/Android.bp" "${module}"
     OUTPUT_VARIABLE json COMMAND_ERROR_IS_FATAL ANY)
   string(JSON count LENGTH "${json}")

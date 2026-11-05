@@ -5,7 +5,7 @@ import argparse
 import json
 import re
 from pathlib import Path
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 MODULES = {
  'icuuc':['libicuuc','libandroidicuinit','libicuuc_stubdata'], 'icui18n':['libicui18n'],
  'icu':['libicu_static'], 'icu_jni':['libicu_jni'], 'crypto':['libcrypto','bcm_object'],

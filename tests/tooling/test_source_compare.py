@@ -3,7 +3,7 @@ import importlib.util
 from pathlib import Path
 import tempfile
 import unittest
-spec = importlib.util.spec_from_file_location('compare_sources', Path(__file__).parents[1]/'tools/compare_sources.py')
+spec = importlib.util.spec_from_file_location('compare_sources', Path(__file__).parents[2]/'tools/sources/compare_sources.py')
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 class SourceCompareTests(unittest.TestCase):
     def test_dangling_links_are_not_missing(self):

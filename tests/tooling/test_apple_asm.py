@@ -2,7 +2,7 @@
 import importlib.util
 from pathlib import Path
 import unittest
-spec=importlib.util.spec_from_file_location('apple_asm',Path(__file__).parents[1]/'tools/prepare_apple_asm.py')
+spec=importlib.util.spec_from_file_location('apple_asm',Path(__file__).parents[2]/'tools/build/prepare_apple_asm.py')
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 class AsmTests(unittest.TestCase):
     def test_symbols_relocations_and_locals(self):

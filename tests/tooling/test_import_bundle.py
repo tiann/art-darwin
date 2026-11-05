@@ -7,7 +7,7 @@ import tarfile
 import tempfile
 import unittest
 
-spec = importlib.util.spec_from_file_location('import_bundle', Path(__file__).parents[1] / 'tools/import_bundle.py')
+spec = importlib.util.spec_from_file_location('import_bundle', Path(__file__).parents[2] / 'tools/sources/import_bundle.py')
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 

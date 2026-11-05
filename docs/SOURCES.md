@@ -19,7 +19,7 @@ No original LinuxRunner executor, Linux ABI, fakefs or runtime bridge source is 
 upstream revisions, ordered high-heap/Darwin patches and the common probe DEX/source
 identities. Original archives are in ignored `incoming/`; pristine verified trees
 in ignored `vendor/{core-r84,deps-r84,native-extra-selected,gtest-r84}`; mutable
-sources in `vendor/aosp`. `tools/materialize_sources.py` verifies the archives and
+sources in `vendor/aosp`. `tools/sources/materialize_sources.py` verifies the archives and
 internal file manifests, clones a new tree and applies the ordered patches.
 
 The full Bionic UAPI extraction was rejected on case-insensitive APFS because
@@ -32,10 +32,10 @@ and are not Bionic system-header replacements or an imported Linux runtime.
 Mac-owned patches are exported relative to the Linux v2 overlay, with exact
 before/after hashes in `patches/darwin/manifest.json`. High-heap patches remain
 separate under `patches/highheap`; originals and failed builds/runs remain ignored.
-`src/platform/fault_handler_arm64_darwin.cc` and `palette_darwin.cc` are explicitly
+`src/platform/darwin/fault_handler_arm64_darwin.cc` and `palette_darwin.cc` are explicitly
 AOSP-derived adapters retaining upstream headers. New synchronization, native ABI
 packing, build integration, tools and tests are original Apache-2.0 code. The
-shared `probes/E0Probe.*` are the Linux peer's original experiment fixtures,
+shared `tests/shared/E0Probe.*` are the Linux peer's original experiment fixtures,
 preserved byte-for-byte; they intentionally depend on private ART C++ interfaces.
 
 Referenced interfaces: AOSP r84 build/source declarations; public Linux futex

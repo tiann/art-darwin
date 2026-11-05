@@ -5,7 +5,7 @@ from pathlib import Path
 import difflib
 import hashlib
 import json
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 FILES='''art/libartbase/base/globals.h
 art/libartbase/base/stl_util.h
 art/libartbase/base/endian_utils.h

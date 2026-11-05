@@ -9,7 +9,7 @@ import subprocess
 import uuid
 import tarfile
 from simulator_evidence import LIBRARIES
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 def sha(path):
     with path.open('rb') as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
 def main():

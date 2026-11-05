@@ -10,7 +10,7 @@ import subprocess
 import time
 import uuid
 from simulator_evidence import LIBRARIES, assess
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 BUNDLE='dev.twoyi.artlab'
 NAME='ART Apple E2'
 def sim(*args):return subprocess.check_output(['xcrun','simctl',*map(str,args)],text=True).strip()
