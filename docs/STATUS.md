@@ -11,6 +11,39 @@ Updated 2026-11-05. Independent workspace: `/Users/weishu/dev/github/art-apple`.
 
 Physical-device work remains deferred. E3 guest-native bridging and E4 multi-VM/zygote are outside this request. This does not change neo P0–P3 acceptance.
 
+## Post-layout runtime verification (2026-11-05)
+
+Runtime source checkpoint: `25427d4312ec05978e23bfd55714bc520ad092f6`.
+The user explicitly requested macOS execution and a new dedicated Simulator;
+no runtime code or acceptance condition changed.
+
+- macOS rebuild and native-source verification pass; CTest passes 9/9, including
+  28 Python tests and the real E1 gate. Receipt:
+  `build/macos/runtime-9x863cz2/receipt.json`, exit 0, no timeout. SS moves
+  `0x70040a4850 -> 0x700c004190`, GC count `0 -> 1`; VM creation/destruction pass.
+- New independent **ART Apple E2**, iPhone 17 / iOS 27.2, UUID
+  `32F15815-B37F-4294-ABAA-02441618D573`. The missing old UUID was not reused.
+  Its exact device record is preserved in
+  `evidence/runtime-check-20261105044801Z/simulator-device.previous.json`;
+  the explicit replacement and new record are retained beside it. No other
+  device, App or data was modified.
+- Actual E2 run **8737DD0F-EF8D-472E-94C6-C0FEB0FAB6A0** passes with return code 0,
+  no timeout and all 13 evidence checks true. Installed hashes match all 53
+  package files; all 13 loaded native libraries are bundle-local. The unchanged
+  image-less/no-JIT/SS/no-read-barrier configuration moves
+  `0x70040a5d10 -> 0x700c004190`, count `0 -> 1`. VM destruction completes;
+  the UIKit App remains alive, not an App process-exit claim.
+- Both executions retain the 30-second VM deadline. The existing sentinel-page,
+  intentional image-less startup, absent optional DEX metadata and upstream
+  shutdown-thread diagnostics remain visible in the original logs.
+- Raw E2 receipt/logs:
+  `evidence/e2-runs/8737DD0F-EF8D-472E-94C6-C0FEB0FAB6A0/`.
+  Build/run logs, device transition and summary:
+  `evidence/runtime-check-20261105044801Z/`; `artlab-pass.png` is a direct
+  Simulator framebuffer capture showing the App's E2 PASS screen.
+  This resolves the missing-device blocker for the new run only; the earlier
+  refused attempt below remains preserved. No physical-device result is claimed.
+
 ## Repository layout checkpoint (2026-11-05)
 
 The earlier E0–E2 execution receipts below remain the acceptance record. This
