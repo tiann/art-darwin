@@ -1,5 +1,7 @@
 # ART on Apple
 
+> 简体中文简介：运行在 macOS / iOS 上的 Android Runtime（仅解释器、不生成可执行代码）
+
 An isolated Android 13 r84 ART portability experiment for Apple arm64.
 
 The target is a genuine native, interpreter-only ART runtime with a high-address managed heap, matching core Java/JNI libraries, and no executable code generation. It is not a new DEX interpreter, an ARM emulator, or a claim of Android Framework compatibility.
